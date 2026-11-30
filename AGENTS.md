@@ -2,7 +2,7 @@
 
 작업 전에 `README.md`와 `docs/collaboration-guide.md`를 읽는다. 기능 변경은 최신 `main`에서 만든 작업 브랜치에 작게 나눠 진행한다. 변경한 화면의 확인 방법과 실제 검증 결과를 PR에 적는다. 비밀키와 실제 UT 참가자 기록은 저장소에 넣지 않는다.
 
-1차 UT 코드는 `ut1` 브랜치와 `ut1-final` 태그에 그대로 보존하고, `main`은 2차 UT 기준으로 이어간다. `ut1`에는 커밋·병합·리베이스를 하지 않고, `ut1`이나 `ut1-final`을 `main`이나 작업 브랜치에 합치지 않는다(GitHub 규칙으로 잠겨 있다). 1차 화면이나 코드를 참고할 때는 읽기만 하고, 다시 쓸 코드는 `main`에 남아 있는 것을 고쳐 쓴다. 자세한 내용은 `docs/collaboration-guide.md`의 `1·2차 UT 코드 보존`을 따른다.
+1차 UT 코드는 `ut1` 브랜치와 `ut1-final` 태그에 그대로 보존하고, `main`은 2차 UT 기준으로 이어간다. `ut1`에는 커밋·병합·리베이스를 하지 않고, `ut1`이나 `ut1-final`을 `main`이나 작업 브랜치에 합치지 않는다(GitHub 규칙으로 잠겨 있다). 1차 화면은 https://croxer-ut1.vercel.app, 2차 화면은 https://croxer.vercel.app 이다. 1차 화면이나 코드를 참고할 때는 읽기만 하고, 다시 쓸 코드는 `main`에 남아 있는 것을 고쳐 쓴다. 자세한 내용은 `docs/collaboration-guide.md`의 `1·2차 UT 코드 보존`을 따른다.
 
 코드를 추가하거나 수정할 때는 `docs/dev-guide.md`의 개발 환경, 파일 배치, 이름 규칙을 따른다. 새 데이터 필드나 공용 파일이 필요하면 해당 문서의 변경 절차를 확인한다.
 
