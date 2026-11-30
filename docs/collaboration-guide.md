@@ -57,7 +57,7 @@ AI에서 **내 컴퓨터에 복제한 CROXER 폴더**를 열고, 새 대화에 �
 | `ut1` 브랜치 | `ut1-final`과 같은 지점 | 1차 화면 배포용. 커밋·병합·삭제하지 않는다 |
 | `main` | 2차 UT 기준 | 작업 브랜치는 지금처럼 최신 `main`에서 만들고 PR로 합친다 |
 
-- **배포 주소.** 1차는 Vercel 프로젝트 `croxer-ut1`이 `ut1`을 운영 브랜치로 배포한 https://croxer-ut1.vercel.app 이고, 2차는 기존 프로젝트 `croxer`가 `main`을 배포한 https://croxer.vercel.app 이다. `croxer-ut1`은 Ignored Build Step을 "Only build production"으로 두어 `main`·작업 브랜치 푸시로는 배포하지 않는다. 1차와 2차는 같은 Firebase 주소(`VITE_FIREBASE_DATABASE_URL`)를 쓴다.
+- **배포 주소.** 1차는 Vercel 프로젝트 `croxer-ut1`이 `ut1`을 운영 브랜치로 배포한 https://croxer-ut1.vercel.app 이고, 2차는 기존 프로젝트 `croxer`가 `main`을 배포한 https://croxer.vercel.app 이다. `croxer-ut1`은 Ignored Build Step을 "Only build production"으로 두어 `main`·작업 브랜치 푸시로는 배포하지 않는다. 1차와 2차는 같은 Firebase 주소(`VITE_FIREBASE_DATABASE_URL`)를 쓴다. Vercel Hobby 요금제의 배포 보관 기간은 최대 30일이지만, 운영 도메인이 연결된 배포는 이 기간이 지나도 지워지지 않는다. 그러니 `croxer-ut1`의 `croxer-ut1.vercel.app` 도메인을 지우거나 다른 배포로 옮기지 않는다.
 
 - **잠금.** GitHub 저장소 규칙(Settings → Rules → Rulesets)의 `1차 UT 보존 (ut1 잠금)`과 `1차 UT 보존 (ut1-final 태그 잠금)`이 `ut1`과 `ut1-final`의 푸시·강제 푸시·삭제를 막는다. 관리자도 예외로 두지 않았다. 규칙을 끄거나 바꿔야 하면 팀에 먼저 알리고 병합 담당이 처리한다.
 - **합치지 않기.** `ut1`이나 `ut1-final`을 `main`·작업 브랜치에 병합하거나 리베이스하지 않는다. `ut1`을 대상으로 하는 PR도 만들지 않는다. GitHub에서 `ut1`에 대한 "Compare & pull request" 안내가 보여도 누르지 않는다.
