@@ -54,8 +54,11 @@ export const UT2_ACTIONS: readonly { id: Ut2ActionKind; label: string }[] = [
   { id: 'checklist', label: '챙기기' },
 ]
 
-/** 온보딩 1·2화면에서 받는 역할 하나의 정보 */
-export interface Ut2RoleProfile {
+/**
+ * 온보딩 1·2화면에서 받는 역할 하나의 정보. 아직 액션을 고르기 전이다.
+ * saveUt2Role이 이 값을 받고, 액션은 3화면에서 saveUt2Actions로 따로 저장한다.
+ */
+export interface Ut2RoleDraft {
   id: Ut2RoleId
   /** 역할 이름. 최대 10자. 두 역할 이름은 달라야 한다. 예: 수영 */
   name: string
@@ -65,6 +68,10 @@ export interface Ut2RoleProfile {
   timeSlot: Ut2TimeSlotId
   /** 함께하는 사람. 선택, 최대 6자, 별명 권장. 없으면 null */
   companionName: string | null
+}
+
+/** 액션까지 고른 완성된 역할. 일정 카드와 핵심 블록은 이 값만 받는다 */
+export interface Ut2RoleProfile extends Ut2RoleDraft {
   /** 이 역할에서 고른 액션 두 개. 같은 액션을 두 번 고를 수 없다(두 역할끼리는 겹쳐도 된다) */
   actions: [Ut2ActionKind, Ut2ActionKind]
 }
@@ -148,14 +155,49 @@ export type Ut2CarryOver =
       placeName: string
     }
 
+/** 알리기 말투. polite 정중하게 · short 짧게 */
+export type Ut2NotifyTone = 'polite' | 'short'
+
+/**
+ * 블록 안에서 참가자가 고른 중간 값. 홈에 갔다가 돌아오면 이 값과 단계를 그대로 복원한다.
+ * 블록은 선택이 바뀔 때마다 saveUt2BlockProgress로 저장한다. 아직 고르지 않은 값은 null.
+ */
+export type Ut2BlockDraft =
+  | {
+      action: 'reschedule'
+      /** 고른 대안. later 오늘 늦게 · tomorrow 내일 같은 시각 · saturday 이번 토요일 10:00 */
+      optionId: 'later' | 'tomorrow' | 'saturday' | null
+    }
+  | {
+      action: 'choose'
+      /** 고른 장소. a · b · c (화면에는 "{장소 단어} A·B·C") */
+      optionId: 'a' | 'b' | 'c' | null
+    }
+  | {
+      action: 'notify'
+      tone: Ut2NotifyTone
+    }
+  | {
+      action: 'checklist'
+      /** 체크한 항목의 순서 번호(0부터). 처음 가는 날 추가 항목은 기본 항목 뒤에 이어서 센다 */
+      checkedIndexes: number[]
+    }
+
+/** 블록 안 진행 상태. 단계와 중간 선택을 함께 저장한다 */
+export interface Ut2BlockProgress {
+  /** 블록 안 단계(0부터) */
+  step: number
+  draft: Ut2BlockDraft
+}
+
 /** 고정 틀(민선)이 핵심 블록(지유·민선)에 넘겨주는 값 */
 export interface Ut2BlockInput {
   card: Ut2ScheduleCard
   role: Ut2RoleProfile
   /** 같은 역할에서 앞서 끝난 액션의 결과. 없으면 빈 배열 */
   carryOvers: Ut2CarryOver[]
-  /** 블록 안에서 멈춘 단계(0부터). 이어서 할 때 이 단계부터 보여준다 */
-  resumeStep: number
+  /** 홈에 갔다가 돌아왔을 때 복원할 단계와 중간 선택. 처음 들어오면 null */
+  resume: Ut2BlockProgress | null
 }
 
 /** 핵심 블록이 끝나면 돌려주는 값. 전환 화면과 다음 액션이 쓴다 */
@@ -191,16 +233,18 @@ export interface Ut2Session {
   version: string
   startedAt: string
   updatedAt: string
-  /** 만든 역할. 온보딩 중에는 비어 있을 수 있다 */
-  roles: Partial<Record<Ut2RoleId, Ut2RoleProfile>>
+  /** 온보딩 1·2화면에서 저장한 역할(액션 전). 온보딩 중에는 비어 있을 수 있다 */
+  roles: Partial<Record<Ut2RoleId, Ut2RoleDraft>>
+  /** 온보딩 3화면에서 고른 역할별 액션 두 개. roles와 합쳐 Ut2RoleProfile이 된다 */
+  roleActions: Partial<Record<Ut2RoleId, [Ut2ActionKind, Ut2ActionKind]>>
   conditions: Partial<Record<Ut2CardId, Ut2ActionCondition>>
   /** 일정 조정에서 정한 카드 순서(네 장) */
   cardOrder: Ut2CardId[]
   /** 일정 조정을 마치고 첫 액션을 시작했는지 */
   isOrderConfirmed: boolean
   cardStatus: Partial<Record<Ut2CardId, ScheduleStatus>>
-  /** 블록 안에서 멈춘 단계(0부터) */
-  blockStep: Partial<Record<Ut2CardId, number>>
+  /** 블록 안에서 멈춘 단계와 중간 선택 */
+  blockProgress: Partial<Record<Ut2CardId, Ut2BlockProgress>>
   results: Partial<Record<Ut2CardId, Ut2BlockResult>>
   position: Ut2Position
 }
