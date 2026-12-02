@@ -175,6 +175,10 @@ export type Ut2BlockDraft =
     }
   | {
       action: 'notify'
+      /**
+       * 알리기는 초안이 '정중하게'로 먼저 보이고, 칩으로 '짧게'와 바꾼다.
+       * 그래서 고르지 않은 상태가 없고, 블록에 처음 들어올 때 polite로 시작한다
+       */
       tone: Ut2NotifyTone
     }
   | {
@@ -182,6 +186,20 @@ export type Ut2BlockDraft =
       /** 체크한 항목의 순서 번호(0부터). 처음 가는 날 추가 항목은 기본 항목 뒤에 이어서 센다 */
       checkedIndexes: number[]
     }
+
+/** 블록에 처음 들어올 때의 중간 선택. 바꾸기·고르기는 고르기 전(null), 알리기는 정중하게, 챙기기는 체크 없음 */
+export function getUt2InitialBlockDraft(action: Ut2ActionKind): Ut2BlockDraft {
+  switch (action) {
+    case 'reschedule':
+      return { action, optionId: null }
+    case 'choose':
+      return { action, optionId: null }
+    case 'notify':
+      return { action, tone: 'polite' }
+    case 'checklist':
+      return { action, checkedIndexes: [] }
+  }
+}
 
 /** 블록 안 진행 상태. 단계와 중간 선택을 함께 저장한다 */
 export interface Ut2BlockProgress {

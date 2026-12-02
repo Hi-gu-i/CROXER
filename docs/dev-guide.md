@@ -135,7 +135,7 @@
 | `Ut2ScheduleCard` | 카드 ID, 역할, 액션, 조건, 상태(1차와 같은 `waiting` · `in_progress` · `done`), 순서상 위치(1~4) | 오늘의 일정, 일정 조정, 홈 |
 | `Ut2BlockInput` | 카드, 역할 프로필, 같은 역할의 앞 결과(`carryOvers`), 이어서 할 때 복원할 진행 상태(`resume`, 처음이면 `null`) | 고정 틀이 핵심 블록에 넘김 |
 | `Ut2BlockProgress` | 블록 안 단계(`step`)와 중간 선택(`draft`) | 블록이 선택할 때마다 저장. 홈에 갔다 와도 멈춘 단계와 선택이 그대로 보임 |
-| `Ut2BlockDraft` | 바꾸기: 고른 대안(`later`·`tomorrow`·`saturday`) / 고르기: 고른 장소(`a`·`b`·`c`) / 알리기: 말투(`polite`·`short`) / 챙기기: 체크한 항목 번호 | `Ut2BlockProgress`의 중간 선택 |
+| `Ut2BlockDraft` | 바꾸기: 고른 대안(`later`·`tomorrow`·`saturday`, 고르기 전 `null`) / 고르기: 고른 장소(`a`·`b`·`c`, 고르기 전 `null`) / 알리기: 말투(`polite`·`short`) / 챙기기: 체크한 항목 번호 | `Ut2BlockProgress`의 중간 선택. 처음 값은 `getUt2InitialBlockDraft(액션)`. 알리기는 초안이 '정중하게'로 먼저 보이고 칩으로 바꾸므로 고르지 않은 상태가 없다 |
 | `Ut2BlockResult` | 결과 한 줄(`summary`), 다음 액션에 넘길 값(`carryOver`), 끝난 시각 | 핵심 블록이 끝나면 돌려줌 → 전환 화면, 같은 역할의 다음 액션 |
 | `Ut2CarryOver` | 바꾸기: 원래 시각·고른 대안 / 고르기: 고른 장소 | 같은 역할의 알리기 본문. 다른 역할로는 넘어가지 않음 |
 | `Ut2Position` | 온보딩 단계, 일정, 일정 조정, 액션(카드 ID), 전환(방금 끝난 카드 ID), 끝남 | 홈의 이어서 하기 |
@@ -145,7 +145,7 @@
 
 | 화면·기능 | 조회 | 저장·변경 |
 | --- | --- | --- |
-| 온보딩 | `getUt2RoleDraft(역할 ID)` — 액션 전 값, `getUt2Role(역할 ID)` — 완성된 프로필 또는 `null`, `suggestUt2ActivityName(역할 이름, 종류)`, `getUt2ReasonChoices(역할 ID)`, `getUt2RecipientChoices(역할 ID)` | `saveUt2Role(Ut2RoleDraft)`, `saveUt2Actions(역할 ID, 액션 두 개)`, `saveUt2Conditions(조건 목록)` — 셋 다 검증에 걸리면 저장하지 않고 오류 목록을 돌려줌 |
+| 온보딩 | `getUt2RoleDraft(역할 ID)` — 액션 전 값, `getUt2Role(역할 ID)` — 완성된 프로필 또는 `null`, `suggestUt2ActivityName(역할 이름, 종류)`, `getUt2ReasonChoices(역할 ID)`, `getUt2RecipientChoices(역할 ID)` | `saveUt2Role(Ut2RoleDraft)`, `saveUt2Actions(역할 ID, 액션 두 개)`, `saveUt2Conditions(조건 목록)` — 카드 목록은 세션에 저장된 역할별 액션에서 만든다. 셋 다 검증에 걸리면 저장하지 않고 오류 목록을 돌려줌 |
 | 오늘의 일정·일정 조정 | `getUt2Cards()` — 정한 순서대로 네 장 | `saveUt2CardOrder(카드 ID 네 개)`, `confirmUt2Order()` — 첫 카드로 진입하고 그 카드 ID를 돌려줌 |
 | 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` | `saveUt2BlockProgress(카드 ID, Ut2BlockProgress)` — 단계나 선택이 바뀔 때마다, `completeUt2Card(결과)` — 다음 카드 ID 또는 `null`을 돌려줌 |
 | 전환 화면·홈 | `getUt2Position()`, `getUt2Result(카드 ID)`, `getUt2Progress()` — 끝난 개수와 다음 카드 | `saveUt2Position(위치)` |
@@ -157,9 +157,9 @@
 | --- | --- | --- |
 | `validateUt2RoleDraft(역할, 다른 역할?)` | 역할 이름·활동 이름이 비었는지, 글자 수(10·16·6자), 두 역할 이름이 같은지(앞뒤 공백·대소문자 무시) | `required`, `tooLong`(`limit` 포함), `duplicateName` |
 | `validateUt2Actions(액션 목록)` | 비었는지, 같은 액션 두 번, 두 개인지 | `required`, `duplicateAction`, `wrongCount` |
-| `validateUt2Conditions(카드 ID 목록, 조건)` | 카드마다 조건이 있고 액션이 맞는지, 이유·받는 사람 문구가 비지 않았는지 | `missingCondition`(`cardId` 포함) |
+| `validateUt2Conditions(역할별 액션, 조건)` | 저장된 역할별 액션으로 만든 카드(`getUt2CardIds`)마다 조건이 있고 액션이 맞는지, 이유·받는 사람 문구가 비지 않았는지. 화면이 넘긴 카드 목록은 쓰지 않음 | `missingCondition`(`cardId` 포함), 액션을 안 고른 역할이 있으면 `required`(`field: actions`) |
 
-오류는 `{ field, code }` 목록으로 돌아온다. `field`(`name`·`activityName`·`companionName`·`actions`·`conditions`)로 어느 칸 아래에 표시할지 정하고, 기본 문구는 `getUt2ValidationMessage(오류)`로 가져온다. 글자 수는 `countUt2Chars`로 세며, 이모지도 한 글자로 센다.
+오류는 `{ field, code }` 목록으로 돌아온다. `field`(`name`·`activityName`·`companionName`·`actions`·`conditions`)로 어느 칸 아래에 표시할지 정하고, 기본 문구는 `getUt2ValidationMessage(오류)`로 가져온다. 글자 수는 `countUt2Chars`로 센다. 화면에 보이는 글자 하나를 한 글자로 세서, 👩‍💻처럼 여러 코드 포인트로 된 이모지나 국기도 한 글자다.
 
 ## 화면별 CSS
 
@@ -204,7 +204,7 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
-| 1.10 | 2026-12-02 | Claude Code · 지유 요청 | 2차 UT 체험 데이터 초안 추가: `src/data/ut2Types.ts`의 역할 프로필·액션 조건·일정 카드·블록이 주고받는 값·진행 위치·역할 사전 타입과 고르는 값 목록, 예정 함수 이름. 민선 검토 요청을 반영해 액션 전 역할(`Ut2RoleDraft`)을 따로 저장하고, 홈에서 돌아오면 블록의 단계와 중간 선택(`Ut2BlockProgress`)까지 복원하며, 입력 검증은 저장 함수가 최종으로 하고 화면은 같은 규칙(`src/data/ut2Validation.ts`)으로 오류를 보여주도록 정함. 역할 종류는 4개로 고정. 민선의 온보딩·고정 틀 작업과 지유의 블록 작업이 같은 모양으로 맞물리게 먼저 정함 |
+| 1.10 | 2026-12-02 | Claude Code · 지유 요청 | 2차 UT 체험 데이터 초안 추가: `src/data/ut2Types.ts`의 역할 프로필·액션 조건·일정 카드·블록이 주고받는 값·진행 위치·역할 사전 타입과 고르는 값 목록, 예정 함수 이름. 민선 검토 요청을 반영해 액션 전 역할(`Ut2RoleDraft`)을 따로 저장하고, 홈에서 돌아오면 블록의 단계와 중간 선택(`Ut2BlockProgress`)까지 복원하며, 입력 검증은 저장 함수가 최종으로 하고 화면은 같은 규칙(`src/data/ut2Validation.ts`)으로 오류를 보여주도록 정함(조건 검증은 저장된 액션 기준, 글자 수는 화면 글자 단위). 알리기 말투는 '정중하게'로 시작해 고르지 않은 상태를 두지 않음. 역할 종류는 4개로 고정. 민선의 온보딩·고정 틀 작업과 지유의 블록 작업이 같은 모양으로 맞물리게 먼저 정함 |
 | 1.9 | 2026-11-23 | Cursor · 김민선 요청 | AI 작업 표에 `markAiJobCompleted`를 추가(PR #120) |
 | 1.8 | 2026-11-21 | Claude Code · 지유 요청 | 같은 컴퓨터 탭 두 개로 쓸 때 다른 탭에서 받은 세션을 저장소에 다시 쓰던 문제를 고침(두 탭이 낡은 값을 주고받아 확정·과제 넘기기가 되돌아감). 탭 사이 변경은 이벤트에 담긴 값으로 읽는다고 저장 위치 설명에 추가 |
 | 1.7 | 2026-11-21 | Claude Code · 지유 요청 | 방 연결 중에는 탭마다 따로인 저장소를 쓰도록 바꿔, 같은 브라우저 두 탭에서 화면이 튀던 문제를 고침. 데이터베이스 주소가 없을 때 연결 상태를 `offline` 대신 `local`로 알림 |

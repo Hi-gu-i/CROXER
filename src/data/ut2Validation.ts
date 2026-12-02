@@ -4,11 +4,13 @@
 
 import {
   UT2_ACTIONS,
+  UT2_ROLE_IDS,
   UT2_TEXT_LIMITS,
   type Ut2ActionCondition,
   type Ut2ActionKind,
   type Ut2CardId,
   type Ut2RoleDraft,
+  type Ut2RoleId,
 } from './ut2Types'
 
 export type Ut2ValidationField = 'name' | 'activityName' | 'companionName' | 'actions' | 'conditions'
@@ -52,9 +54,14 @@ export function getUt2ValidationMessage(issue: Ut2ValidationIssue): string {
   }
 }
 
-/** 글자 수. 이모지·한글 조합도 한 글자로 센다 */
+const graphemeSegmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' })
+
+/**
+ * 글자 수. 화면에 보이는 글자 하나를 한 글자로 센다.
+ * 👩‍💻처럼 여러 코드 포인트로 된 이모지, 피부색이 붙은 이모지, 국기도 한 글자다
+ */
 export function countUt2Chars(text: string): number {
-  return Array.from(text.trim()).length
+  return Array.from(graphemeSegmenter.segment(text.trim())).length
 }
 
 /** 이름 비교용. 앞뒤 공백과 대소문자를 무시한다 */
@@ -99,13 +106,28 @@ export function validateUt2Actions(actions: readonly Ut2ActionKind[]): Ut2Valida
   return []
 }
 
-/** 온보딩 4화면 검증. 카드 네 장 모두 조건이 있고, 조건의 액션이 카드의 액션과 맞는지 본다 */
+/**
+ * 저장된 역할별 액션으로 카드 ID 목록을 만든다(역할 A의 두 장, 역할 B의 두 장 순서).
+ * 화면이 넘긴 카드 목록을 믿지 않고 이 목록으로 조건을 확인한다
+ */
+export function getUt2CardIds(roleActions: Partial<Record<Ut2RoleId, readonly Ut2ActionKind[]>>): Ut2CardId[] {
+  return UT2_ROLE_IDS.flatMap((roleId) => (roleActions[roleId] ?? []).map((action): Ut2CardId => `${roleId}:${action}`))
+}
+
+/**
+ * 온보딩 4화면 검증. 저장된 역할별 액션에서 만든 카드마다 조건이 있고, 조건의 액션이 카드의 액션과 맞는지 본다.
+ * 저장 함수는 세션에 저장된 roleActions를 넘기고, 화면도 같은 값을 넘긴다.
+ * 액션을 아직 고르지 않은 역할이 있으면 그 역할의 액션 오류(required)를 함께 돌려준다
+ */
 export function validateUt2Conditions(
-  cardIds: readonly Ut2CardId[],
+  roleActions: Partial<Record<Ut2RoleId, readonly Ut2ActionKind[]>>,
   conditions: Partial<Record<Ut2CardId, Ut2ActionCondition>>,
 ): Ut2ValidationIssue[] {
   const issues: Ut2ValidationIssue[] = []
-  for (const cardId of cardIds) {
+  if (UT2_ROLE_IDS.some((roleId) => validateUt2Actions(roleActions[roleId] ?? []).length > 0)) {
+    issues.push({ field: 'actions', code: 'required' })
+  }
+  for (const cardId of getUt2CardIds(roleActions)) {
     const condition = conditions[cardId]
     const action = cardId.split(':')[1]
     const isEmptyText =
