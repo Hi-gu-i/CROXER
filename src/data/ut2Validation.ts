@@ -1,6 +1,7 @@
 // CROXER 2차 UT 온보딩 입력 검증
 // 최종 검증은 저장 함수(saveUt2Role·saveUt2Actions·saveUt2Conditions)가 이 함수로 한다.
 // 화면은 같은 함수를 불러 오류를 미리 보여주고, 저장 버튼을 막는 데 쓴다. 규칙을 화면에서 따로 만들지 않는다.
+// 저장할 값은 normalizeUt2RoleDraft로 앞뒤 공백을 지우고, 비어 있는 함께하는 사람은 null로 바꾼다.
 
 import {
   UT2_ACTIONS,
@@ -40,7 +41,9 @@ export interface Ut2ValidationIssue {
 export function getUt2ValidationMessage(issue: Ut2ValidationIssue): string {
   switch (issue.code) {
     case 'required':
-      return issue.field === 'actions' ? '액션을 골라 주세요.' : '이름을 입력해 주세요.'
+      if (issue.field === 'actions') return '액션을 골라 주세요.'
+      if (issue.field === 'activityName') return '활동 이름을 입력해 주세요.'
+      return '역할 이름을 입력해 주세요.'
     case 'tooLong':
       return `${issue.limit}자까지 입력할 수 있어요.`
     case 'duplicateName':
@@ -67,6 +70,21 @@ export function countUt2Chars(text: string): number {
 /** 이름 비교용. 앞뒤 공백과 대소문자를 무시한다 */
 function normalizeName(text: string): string {
   return text.trim().toLowerCase()
+}
+
+/**
+ * 저장하기 전에 직접 입력 칸을 정리한다. saveUt2Role이 검증을 통과한 값을 이 함수로 바꿔 저장한다.
+ * 역할 이름·활동 이름·함께하는 사람의 앞뒤 공백을 지우고, 함께하는 사람이 비면 null로 바꾼다.
+ * (빈 문자열이 남으면 알리기에서 받는 사람이 "님"만 남는다)
+ */
+export function normalizeUt2RoleDraft(draft: Ut2RoleDraft): Ut2RoleDraft {
+  const companion = draft.companionName?.trim() ?? ''
+  return {
+    ...draft,
+    name: draft.name.trim(),
+    activityName: draft.activityName.trim(),
+    companionName: companion === '' ? null : companion,
+  }
 }
 
 /**

@@ -57,6 +57,7 @@ export const UT2_ACTIONS: readonly { id: Ut2ActionKind; label: string }[] = [
 /**
  * 온보딩 1·2화면에서 받는 역할 하나의 정보. 아직 액션을 고르기 전이다.
  * saveUt2Role이 이 값을 받고, 액션은 3화면에서 saveUt2Actions로 따로 저장한다.
+ * 저장된 값은 normalizeUt2RoleDraft를 거쳐 글자 앞뒤 공백이 없고, 빈 함께하는 사람은 null이다.
  */
 export interface Ut2RoleDraft {
   id: Ut2RoleId
@@ -66,7 +67,7 @@ export interface Ut2RoleDraft {
   /** 활동 이름. 사전·종류에서 자동 제안하고 참가자가 고칠 수 있다. 최대 16자. 예: 아침 강습 */
   activityName: string
   timeSlot: Ut2TimeSlotId
-  /** 함께하는 사람. 선택, 최대 6자, 별명 권장. 없으면 null */
+  /** 함께하는 사람. 선택, 최대 6자, 별명 권장. 없거나 공백뿐이면 null로 저장한다(빈 문자열로 두지 않는다) */
   companionName: string | null
 }
 
