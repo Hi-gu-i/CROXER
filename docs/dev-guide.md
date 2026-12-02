@@ -98,6 +98,70 @@
 
 `VITE_`로 시작하는 값은 배포된 화면 코드에 들어가므로 비밀이 아닙니다. 데이터베이스는 위 규칙이 지키며, 방 번호를 아는 사람만 그 방을 읽고 쓸 수 있습니다. 비밀키(서비스 계정 키 등)는 쓰지 않습니다.
 
+## 2차 UT 체험 데이터 (초안)
+
+2차 UT 생성형 UI 체험에서 온보딩·일정·핵심 블록·전환 화면·홈이 함께 쓰는 데이터다. 타입과 고르는 값 목록은 `src/data/ut2Types.ts`에 있고, 데이터·흐름 담당(지유)만 수정한다. 1차 타입(`types.ts`)과 섞지 않는다. 저장·조회 함수는 아직 만들지 않았으며, 아래 '함수(예정)'의 이름으로 만들 계획이다. 화면은 1차와 같이 이 함수로만 데이터를 읽고 쓴다.
+
+- **ID.** 역할은 참가자가 만들기 때문에 이름 대신 자리로 ID를 정한다. 역할 A는 `role-a`, 역할 B는 `role-b`다. 일정 카드 ID는 역할과 액션을 이어 붙인 `role-a:reschedule` 꼴이다. 1차 베이스라인 ID와 겹치지 않는다.
+- **액션 이름.** 코드에서는 바꾸기 `reschedule`, 고르기 `choose`, 알리기 `notify`, 챙기기 `checklist`로 쓴다.
+- **역할 색.** 새 토큰 없이 기존 역할 토큰을 쓴다. A는 `--color-role-leader-strong`·`--color-role-leader-soft`(노랑), B는 `--color-role-editor-strong`·`--color-role-editor-soft`(보라)이며, `UT2_ROLE_COLORS`로 가져다 쓴다.
+- **고르는 값.** 칩에 보여줄 값과 문구는 화면에 직접 쓰지 않고 `UT2_ROLE_KINDS`, `UT2_TIME_SLOTS`, `UT2_ACTIONS`, `UT2_CHOOSE_PRIORITIES`, `UT2_CHECKLIST_TIMINGS`, 글자 수는 `UT2_TEXT_LIMITS`에서 가져온다.
+
+**역할 `Ut2RoleDraft` → `Ut2RoleProfile`.** 온보딩 1·2화면에서는 액션을 고르기 전이라 `actions`가 없는 `Ut2RoleDraft`를 저장한다(`saveUt2Role`). 3화면에서 액션 두 개를 저장하면(`saveUt2Actions`) 둘을 합친 `Ut2RoleProfile`이 완성된다. 일정 카드와 핵심 블록은 완성된 `Ut2RoleProfile`만 받는다.
+
+| 필드 | 값 | 제약 |
+| --- | --- | --- |
+| `id` | `role-a` / `role-b` | 자리로 고정 |
+| `name` | 역할 이름 | 직접 입력, 최대 10자, 두 역할 이름은 달라야 함 |
+| `kind` | `exercise` 운동 / `hobby` 취미·창작 / `study` 공부 / `work` 일·모임 | 필수 |
+| `activityName` | 활동 이름 | 사전·종류에서 자동 제안, 고칠 수 있음, 최대 16자 |
+| `timeSlot` | `morning` 07:00 / `noon` 12:00 / `evening` 19:00 | 필수, 두 역할이 같아도 됨 |
+| `companionName` | 함께하는 사람 또는 `null` | 선택, 최대 6자, 별명 권장. 비었거나 공백뿐이면 `null`로 저장(빈 문자열로 두지 않음) |
+| `actions` (`Ut2RoleProfile`에만) | 액션 두 개 | 온보딩 3화면. 한 역할에서 같은 액션 두 번은 안 됨, 두 역할끼리는 겹쳐도 됨 |
+
+**액션 조건 `Ut2ActionCondition`** (온보딩 4화면, 카드마다 하나)
+
+| 액션 | 필드 | 값 |
+| --- | --- | --- |
+| 바꾸기 | `reason` | 역할 사전의 이유 후보 3개(없으면 종류 기본값) 중 하나의 문구 |
+| 고르기 | `priority` | `near` 가까움 / `roomy` 여유 / `cheap` 비용 |
+| 알리기 | `recipient`, `recipientKind` | 함께하는 사람 이름(`companion`, 문장 틀이 "님"을 붙임) 또는 사전의 상대 호칭(`counterpart`, 부르는 말 그대로) |
+| 챙기기 | `timing` | `beforeLeaving` 출발 전 / `firstVisit` 처음 가는 날(항목 1~2개 추가) |
+
+**일정 카드와 블록**
+
+| 타입 | 담는 값 | 쓰는 곳 |
+| --- | --- | --- |
+| `Ut2ScheduleCard` | 카드 ID, 역할, 액션, 조건, 상태(1차와 같은 `waiting` · `in_progress` · `done`), 순서상 위치(1~4) | 오늘의 일정, 일정 조정, 홈 |
+| `Ut2BlockInput` | 카드, 역할 프로필, 같은 역할의 앞 결과(`carryOvers`), 이어서 할 때 복원할 진행 상태(`resume`, 처음이면 `null`) | 고정 틀이 핵심 블록에 넘김 |
+| `Ut2BlockProgress` | 블록 안 단계(`step`)와 중간 선택(`draft`) | 블록이 선택할 때마다 저장. 홈에 갔다 와도 멈춘 단계와 선택이 그대로 보임 |
+| `Ut2BlockDraft` | 바꾸기: 고른 대안(`later`·`tomorrow`·`saturday`, 고르기 전 `null`) / 고르기: 고른 장소(`a`·`b`·`c`, 고르기 전 `null`) / 알리기: 말투(`polite`·`short`) / 챙기기: 체크한 항목 번호 | `Ut2BlockProgress`의 중간 선택. 처음 값은 `getUt2InitialBlockDraft(액션)`. 알리기는 초안이 '정중하게'로 먼저 보이고 칩으로 바꾸므로 고르지 않은 상태가 없다 |
+| `Ut2BlockResult` | 결과 한 줄(`summary`), 다음 액션에 넘길 값(`carryOver`), 끝난 시각 | 핵심 블록이 끝나면 돌려줌 → 전환 화면, 같은 역할의 다음 액션 |
+| `Ut2CarryOver` | 바꾸기: 원래 시각·고른 대안 / 고르기: 고른 장소 | 같은 역할의 알리기 본문. 다른 역할로는 넘어가지 않음 |
+| `Ut2Position` | 온보딩 단계, 일정, 일정 조정, 액션(카드 ID), 전환(방금 끝난 카드 ID), 끝남 | 홈의 이어서 하기 |
+| `Ut2RoleDictionaryEntry` | 역할 사전 한 줄(엑셀 '역할 사전' 시트와 같은 열) | 활동 이름 제안, 장소 단어, 상대 호칭, 이유 후보, 챙길 항목 |
+
+**함수(예정).** 아직 구현 전이며, 만들면서 이름이 바뀌면 이 표를 먼저 고친다.
+
+| 화면·기능 | 조회 | 저장·변경 |
+| --- | --- | --- |
+| 온보딩 | `getUt2RoleDraft(역할 ID)` — 액션 전 값, `getUt2Role(역할 ID)` — 완성된 프로필 또는 `null`, `suggestUt2ActivityName(역할 이름, 종류)`, `getUt2ReasonChoices(역할 ID)`, `getUt2RecipientChoices(역할 ID)` | `saveUt2Role(Ut2RoleDraft)`, `saveUt2Actions(역할 ID, 액션 두 개)`, `saveUt2Conditions(조건 목록)` — 카드 목록은 세션에 저장된 역할별 액션에서 만든다. 셋 다 검증에 걸리면 저장하지 않고 오류 목록을 돌려줌 |
+| 오늘의 일정·일정 조정 | `getUt2Cards()` — 정한 순서대로 네 장 | `saveUt2CardOrder(카드 ID 네 개)`, `confirmUt2Order()` — 첫 카드로 진입하고 그 카드 ID를 돌려줌 |
+| 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` | `saveUt2BlockProgress(카드 ID, Ut2BlockProgress)` — 단계나 선택이 바뀔 때마다, `completeUt2Card(결과)` — 다음 카드 ID 또는 `null`을 돌려줌 |
+| 전환 화면·홈 | `getUt2Position()`, `getUt2Result(카드 ID)`, `getUt2Progress()` — 끝난 개수와 다음 카드 | `saveUt2Position(위치)` |
+| 진행자 | — | `resetUt2Session()` |
+
+**입력 검증.** 최종 검증은 저장 함수가 한다. 규칙은 `src/data/ut2Validation.ts` 한 곳에 두고, 화면은 같은 함수를 불러 입력 중에 오류를 보여주고 저장 버튼을 막는다. 화면에서 규칙을 따로 만들지 않는다.
+
+| 함수 | 보는 것 | 돌려주는 오류(`code`) |
+| --- | --- | --- |
+| `validateUt2RoleDraft(역할, 다른 역할?)` | 역할 이름·활동 이름이 비었는지, 글자 수(10·16·6자), 두 역할 이름이 같은지(앞뒤 공백·대소문자 무시) | `required`, `tooLong`(`limit` 포함), `duplicateName` |
+| `validateUt2Actions(액션 목록)` | 비었는지, 같은 액션 두 번, 두 개인지 | `required`, `duplicateAction`, `wrongCount` |
+| `validateUt2Conditions(역할별 액션, 조건)` | 저장된 역할별 액션으로 만든 카드(`getUt2CardIds`)마다 조건이 있고 액션이 맞는지, 이유·받는 사람 문구가 비지 않았는지. 화면이 넘긴 카드 목록은 쓰지 않음 | `missingCondition`(`cardId` 포함), 액션을 안 고른 역할이 있으면 `required`(`field: actions`) |
+| `normalizeUt2RoleDraft(역할)` | 검증이 아니라 저장 직전 정리. 역할 이름·활동 이름·함께하는 사람의 앞뒤 공백을 지우고, 함께하는 사람이 비면 `null`로 바꿈. `saveUt2Role`이 검증을 통과한 값을 이 함수로 바꿔 저장 | — |
+
+오류는 `{ field, code }` 목록으로 돌아온다. `field`(`name`·`activityName`·`companionName`·`actions`·`conditions`)로 어느 칸 아래에 표시할지 정하고, 기본 문구는 `getUt2ValidationMessage(오류)`로 가져온다. 비어 있을 때 문구는 칸마다 다르다(역할 이름 '역할 이름을 입력해 주세요.', 활동 이름 '활동 이름을 입력해 주세요.', 액션 '액션을 골라 주세요.'). 글자 수는 `countUt2Chars`로 센다. 화면에 보이는 글자 하나를 한 글자로 세서, 👩‍💻처럼 여러 코드 포인트로 된 이모지나 국기도 한 글자다.
+
 ## 화면별 CSS
 
 - 화면이나 컴포넌트 전용 스타일은 해당 코드 옆의 `.module.css` 파일에 둡니다. 예를 들어 `BriefingPage.tsx`에서 `briefing-page.module.css`를 불러옵니다. 이렇게 하면 다른 담당자가 홈이나 스케줄을 꾸밀 때 브리핑 스타일이 섞이는 일을 줄일 수 있습니다.
@@ -141,6 +205,7 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
+| 1.10 | 2026-12-02 | Claude Code · 지유 요청 | 2차 UT 체험 데이터 초안 추가: `src/data/ut2Types.ts`의 역할 프로필·액션 조건·일정 카드·블록이 주고받는 값·진행 위치·역할 사전 타입과 고르는 값 목록, 예정 함수 이름. 민선 검토 요청을 반영해 액션 전 역할(`Ut2RoleDraft`)을 따로 저장하고, 홈에서 돌아오면 블록의 단계와 중간 선택(`Ut2BlockProgress`)까지 복원하며, 입력 검증은 저장 함수가 최종으로 하고 화면은 같은 규칙(`src/data/ut2Validation.ts`)으로 오류를 보여주도록 정함(조건 검증은 저장된 액션 기준, 글자 수는 화면 글자 단위). 알리기 말투는 '정중하게'로 시작해 고르지 않은 상태를 두지 않음. 역할 종류는 4개로 고정. 저장 직전 `normalizeUt2RoleDraft`로 앞뒤 공백을 지우고 빈 함께하는 사람은 `null`로 저장하며(빈 문자열이면 알리기 받는 사람이 '님'만 남음), 비어 있을 때 오류 문구를 역할 이름·활동 이름으로 나눔. 민선의 온보딩·고정 틀 작업과 지유의 블록 작업이 같은 모양으로 맞물리게 먼저 정함 |
 | 1.9 | 2026-11-23 | Cursor · 김민선 요청 | AI 작업 표에 `markAiJobCompleted`를 추가(PR #120) |
 | 1.8 | 2026-11-21 | Claude Code · 지유 요청 | 같은 컴퓨터 탭 두 개로 쓸 때 다른 탭에서 받은 세션을 저장소에 다시 쓰던 문제를 고침(두 탭이 낡은 값을 주고받아 확정·과제 넘기기가 되돌아감). 탭 사이 변경은 이벤트에 담긴 값으로 읽는다고 저장 위치 설명에 추가 |
 | 1.7 | 2026-11-21 | Claude Code · 지유 요청 | 방 연결 중에는 탭마다 따로인 저장소를 쓰도록 바꿔, 같은 브라우저 두 탭에서 화면이 튀던 문제를 고침. 데이터베이스 주소가 없을 때 연결 상태를 `offline` 대신 `local`로 알림 |
