@@ -98,6 +98,57 @@
 
 `VITE_`로 시작하는 값은 배포된 화면 코드에 들어가므로 비밀이 아닙니다. 데이터베이스는 위 규칙이 지키며, 방 번호를 아는 사람만 그 방을 읽고 쓸 수 있습니다. 비밀키(서비스 계정 키 등)는 쓰지 않습니다.
 
+## 2차 UT 체험 데이터 (초안)
+
+2차 UT 생성형 UI 체험에서 온보딩·일정·핵심 블록·전환 화면·홈이 함께 쓰는 데이터다. 타입과 고르는 값 목록은 `src/data/ut2Types.ts`에 있고, 데이터·흐름 담당(지유)만 수정한다. 1차 타입(`types.ts`)과 섞지 않는다. 저장·조회 함수는 아직 만들지 않았으며, 아래 '함수(예정)'의 이름으로 만들 계획이다. 화면은 1차와 같이 이 함수로만 데이터를 읽고 쓴다.
+
+- **ID.** 역할은 참가자가 만들기 때문에 이름 대신 자리로 ID를 정한다. 역할 A는 `role-a`, 역할 B는 `role-b`다. 일정 카드 ID는 역할과 액션을 이어 붙인 `role-a:reschedule` 꼴이다. 1차 베이스라인 ID와 겹치지 않는다.
+- **액션 이름.** 코드에서는 바꾸기 `reschedule`, 고르기 `choose`, 알리기 `notify`, 챙기기 `checklist`로 쓴다.
+- **역할 색.** 새 토큰 없이 기존 역할 토큰을 쓴다. A는 `--color-role-leader-strong`·`--color-role-leader-soft`(노랑), B는 `--color-role-editor-strong`·`--color-role-editor-soft`(보라)이며, `UT2_ROLE_COLORS`로 가져다 쓴다.
+- **고르는 값.** 칩에 보여줄 값과 문구는 화면에 직접 쓰지 않고 `UT2_ROLE_KINDS`, `UT2_TIME_SLOTS`, `UT2_ACTIONS`, `UT2_CHOOSE_PRIORITIES`, `UT2_CHECKLIST_TIMINGS`, 글자 수는 `UT2_TEXT_LIMITS`에서 가져온다.
+
+**역할 프로필 `Ut2RoleProfile`** (온보딩 1·2화면)
+
+| 필드 | 값 | 제약 |
+| --- | --- | --- |
+| `id` | `role-a` / `role-b` | 자리로 고정 |
+| `name` | 역할 이름 | 직접 입력, 최대 10자, 두 역할 이름은 달라야 함 |
+| `kind` | `exercise` 운동 / `hobby` 취미·창작 / `study` 공부 / `work` 일·모임 | 필수 |
+| `activityName` | 활동 이름 | 사전·종류에서 자동 제안, 고칠 수 있음, 최대 16자 |
+| `timeSlot` | `morning` 07:00 / `noon` 12:00 / `evening` 19:00 | 필수, 두 역할이 같아도 됨 |
+| `companionName` | 함께하는 사람 또는 `null` | 선택, 최대 6자, 별명 권장 |
+| `actions` | 액션 두 개 | 온보딩 3화면. 한 역할에서 같은 액션 두 번은 안 됨, 두 역할끼리는 겹쳐도 됨 |
+
+**액션 조건 `Ut2ActionCondition`** (온보딩 4화면, 카드마다 하나)
+
+| 액션 | 필드 | 값 |
+| --- | --- | --- |
+| 바꾸기 | `reason` | 역할 사전의 이유 후보 3개(없으면 종류 기본값) 중 하나의 문구 |
+| 고르기 | `priority` | `near` 가까움 / `roomy` 여유 / `cheap` 비용 |
+| 알리기 | `recipient`, `recipientKind` | 함께하는 사람 이름(`companion`, 문장 틀이 "님"을 붙임) 또는 사전의 상대 호칭(`counterpart`, 부르는 말 그대로) |
+| 챙기기 | `timing` | `beforeLeaving` 출발 전 / `firstVisit` 처음 가는 날(항목 1~2개 추가) |
+
+**일정 카드와 블록**
+
+| 타입 | 담는 값 | 쓰는 곳 |
+| --- | --- | --- |
+| `Ut2ScheduleCard` | 카드 ID, 역할, 액션, 조건, 상태(1차와 같은 `waiting` · `in_progress` · `done`), 순서상 위치(1~4) | 오늘의 일정, 일정 조정, 홈 |
+| `Ut2BlockInput` | 카드, 역할 프로필, 같은 역할의 앞 결과(`carryOvers`), 블록 안에서 멈춘 단계(`resumeStep`) | 고정 틀이 핵심 블록에 넘김 |
+| `Ut2BlockResult` | 결과 한 줄(`summary`), 다음 액션에 넘길 값(`carryOver`), 끝난 시각 | 핵심 블록이 끝나면 돌려줌 → 전환 화면, 같은 역할의 다음 액션 |
+| `Ut2CarryOver` | 바꾸기: 원래 시각·고른 대안 / 고르기: 고른 장소 | 같은 역할의 알리기 본문. 다른 역할로는 넘어가지 않음 |
+| `Ut2Position` | 온보딩 단계, 일정, 일정 조정, 액션(카드 ID), 전환(방금 끝난 카드 ID), 끝남 | 홈의 이어서 하기 |
+| `Ut2RoleDictionaryEntry` | 역할 사전 한 줄(엑셀 '역할 사전' 시트와 같은 열) | 활동 이름 제안, 장소 단어, 상대 호칭, 이유 후보, 챙길 항목 |
+
+**함수(예정).** 아직 구현 전이며, 만들면서 이름이 바뀌면 이 표를 먼저 고친다.
+
+| 화면·기능 | 조회 | 저장·변경 |
+| --- | --- | --- |
+| 온보딩 | `getUt2Role(역할 ID)`, `suggestUt2ActivityName(역할 이름, 종류)`, `getUt2ReasonChoices(역할 ID)`, `getUt2RecipientChoices(역할 ID)` | `saveUt2Role(프로필)`, `saveUt2Actions(역할 ID, 액션 두 개)`, `saveUt2Conditions(조건 목록)` |
+| 오늘의 일정·일정 조정 | `getUt2Cards()` — 정한 순서대로 네 장 | `saveUt2CardOrder(카드 ID 네 개)`, `confirmUt2Order()` — 첫 카드로 진입하고 그 카드 ID를 돌려줌 |
+| 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` | `saveUt2BlockStep(카드 ID, 단계)`, `completeUt2Card(결과)` — 다음 카드 ID 또는 `null`을 돌려줌 |
+| 전환 화면·홈 | `getUt2Position()`, `getUt2Result(카드 ID)`, `getUt2Progress()` — 끝난 개수와 다음 카드 | `saveUt2Position(위치)` |
+| 진행자 | — | `resetUt2Session()` |
+
 ## 화면별 CSS
 
 - 화면이나 컴포넌트 전용 스타일은 해당 코드 옆의 `.module.css` 파일에 둡니다. 예를 들어 `BriefingPage.tsx`에서 `briefing-page.module.css`를 불러옵니다. 이렇게 하면 다른 담당자가 홈이나 스케줄을 꾸밀 때 브리핑 스타일이 섞이는 일을 줄일 수 있습니다.
@@ -141,6 +192,7 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
+| 1.10 | 2026-12-02 | Claude Code · 지유 요청 | 2차 UT 체험 데이터 초안 추가: `src/data/ut2Types.ts`의 역할 프로필·액션 조건·일정 카드·블록이 주고받는 값·진행 위치·역할 사전 타입과 고르는 값 목록, 예정 함수 이름. 민선의 온보딩·고정 틀 작업과 지유의 블록 작업이 같은 모양으로 맞물리게 먼저 정함 |
 | 1.9 | 2026-11-23 | Cursor · 김민선 요청 | AI 작업 표에 `markAiJobCompleted`를 추가(PR #120) |
 | 1.8 | 2026-11-21 | Claude Code · 지유 요청 | 같은 컴퓨터 탭 두 개로 쓸 때 다른 탭에서 받은 세션을 저장소에 다시 쓰던 문제를 고침(두 탭이 낡은 값을 주고받아 확정·과제 넘기기가 되돌아감). 탭 사이 변경은 이벤트에 담긴 값으로 읽는다고 저장 위치 설명에 추가 |
 | 1.7 | 2026-11-21 | Claude Code · 지유 요청 | 방 연결 중에는 탭마다 따로인 저장소를 쓰도록 바꿔, 같은 브라우저 두 탭에서 화면이 튀던 문제를 고침. 데이터베이스 주소가 없을 때 연결 상태를 `offline` 대신 `local`로 알림 |
