@@ -1,7 +1,7 @@
-// CROXER 2차 UT 생성형 UI 체험 공용 데이터 타입 (초안)
+// CROXER 2차 UT 생성형 UI 체험 공용 데이터 타입
 // 기준: docs/dev-guide.md '2차 UT 체험 데이터', docs/collaboration-guide.md '2차 UT 담당'
 // 1차 UT 타입(types.ts)과 섞지 않는다. 화면은 이 타입과 고르는 값 목록을 가져다 쓰고,
-// 값은 데이터·흐름 담당(지유)이 만들 저장·조회 함수로만 읽고 쓴다.
+// 값은 데이터·흐름 담당(지유)이 만든 저장·조회 함수(ut2Store.ts)로만 읽고 쓴다.
 
 import type { ScheduleStatus } from './types'
 
@@ -246,7 +246,7 @@ export type Ut2Position =
   | { screen: 'transition'; finishedCardId: Ut2CardId }
   | { screen: 'finished' }
 
-// ── 참가자 세션(브라우저에 저장, 진행자 초기화 대상) ───
+// ── 참가자 세션(브라우저의 2차 전용 키에 저장. ut2Store.ts가 읽고 쓴다) ───
 export interface Ut2Session {
   /** 저장 형식 버전. 1차 세션과 다른 값으로 시작한다 */
   version: string
