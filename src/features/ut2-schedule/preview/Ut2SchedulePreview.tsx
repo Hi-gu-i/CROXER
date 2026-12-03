@@ -2,7 +2,6 @@
 import { useEffect, useState } from 'react'
 import { getUt2Position } from '../../../data/ut2Store'
 import { useUt2Session } from '../../../data/useUt2Session'
-import { Ut2ArrangePage } from '../Ut2ArrangePage'
 import { Ut2SchedulePage } from '../Ut2SchedulePage'
 import { seedUt2Preview, type PreviewSample } from './previewSeed'
 import styles from './ut2-schedule-preview.module.css'
@@ -36,7 +35,6 @@ export function Ut2SchedulePreview() {
       </div>
       <div className={styles.phone}>
         {position.screen === 'schedule' && <Ut2SchedulePage />}
-        {position.screen === 'arrange' && <Ut2ArrangePage />}
         {position.screen === 'action' && (
           <p className={styles.placeholder}>
             첫 액션 화면으로 넘어갔어요({position.cardId}).

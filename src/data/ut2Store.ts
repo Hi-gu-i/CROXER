@@ -306,7 +306,7 @@ export function saveUt2Conditions(conditions: Partial<Record<Ut2CardId, Ut2Actio
   return []
 }
 
-// ── 오늘의 일정·일정 조정 ─────────────────────────────
+// ── 오늘의 일정 ──────────────────────────────────
 /** 정한 순서대로 카드 네 장. 온보딩을 마치기 전이면 빈 배열 */
 export function getUt2Cards(): Ut2ScheduleCard[] {
   if (!areCardsReady()) return []
@@ -323,7 +323,7 @@ export function getUt2Cards(): Ut2ScheduleCard[] {
   })
 }
 
-/** 일정 조정에서 바꾼 순서 저장. 지금 카드 네 장을 빠짐없이 한 번씩 넘겨야 하고, 확정한 뒤에는 바꿀 수 없다 */
+/** 오늘의 일정에서 바꾼 순서 저장. 지금 카드 네 장을 빠짐없이 한 번씩 넘겨야 하고, 확정한 뒤에는 바꿀 수 없다 */
 export function saveUt2CardOrder(order: readonly Ut2CardId[]): boolean {
   if (session.isOrderConfirmed || !areCardsReady() || !isSameCardSet(order, currentCardIds())) return false
   commit((current) => ({ ...current, cardOrder: [...order] }))
@@ -416,14 +416,13 @@ export function getUt2Position(): Ut2Position {
  * - action: 순서 확정 뒤, 다음에 할 카드로만 갈 수 있다. 그 카드를 진행 중으로 바꾼다
  * - transition: 끝난 카드의 전환 화면만
  * - finished: 네 장을 모두 끝낸 뒤에만
- * - onboarding·schedule·arrange: 순서 확정 전에만
+ * - onboarding·schedule: 순서 확정 전에만
  */
 export function saveUt2Position(position: Ut2Position): boolean {
   const confirmed = session.isOrderConfirmed
   switch (position.screen) {
     case 'onboarding':
     case 'schedule':
-    case 'arrange':
       if (confirmed) return false
       break
     case 'action':

@@ -1,4 +1,4 @@
-/* 오늘의 일정·일정 조정. 1차 브리핑 배치를 따르고 값은 토큰만 쓴다(docs/ui-guide.md).
+/* 오늘의 일정. 1차 브리핑 배치를 따르고 값은 토큰만 쓴다(docs/ui-guide.md).
    color-text-tertiary는 대비가 낮아 글자에 쓰지 않는다. */
 
 .page {
