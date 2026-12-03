@@ -4,7 +4,7 @@ import { getUt2Position } from '../../../data/ut2Store'
 import { useUt2Session } from '../../../data/useUt2Session'
 import { Ut2ArrangePage } from '../Ut2ArrangePage'
 import { Ut2SchedulePage } from '../Ut2SchedulePage'
-import { clearUt2Preview, seedUt2Preview, type PreviewSample } from './previewSeed'
+import { seedUt2Preview, type PreviewSample } from './previewSeed'
 import styles from './ut2-schedule-preview.module.css'
 
 const sampleFromUrl = (): PreviewSample => (new URLSearchParams(window.location.search).get('sample') === 'long' ? 'long' : 'basic')
@@ -15,9 +15,11 @@ export function Ut2SchedulePreview() {
   useEffect(() => seedUt2Preview(sample), [sample])
   const position = getUt2Position()
 
+  /** 메모리에만 저장하므로 페이지를 다시 열면 처음부터 시작한다 */
   function restart(next: PreviewSample) {
-    clearUt2Preview()
-    window.location.search = next === 'long' ? '?sample=long' : ''
+    const search = next === 'long' ? '?sample=long' : ''
+    if (window.location.search === search) window.location.reload()
+    else window.location.search = search
   }
 
   return (

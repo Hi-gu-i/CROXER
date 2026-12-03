@@ -3,7 +3,7 @@
 // 끄는 방식은 1차 브리핑(features/briefing)과 같다. 키보드는 손잡이에서 위아래 화살표.
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { confirmUt2Order, getUt2Cards, getUt2Role, saveUt2CardOrder } from '../../data/ut2Store'
-import type { Ut2CardId } from '../../data/ut2Types'
+import { UT2_ACTIONS, type Ut2CardId } from '../../data/ut2Types'
 import { useUt2Session } from '../../data/useUt2Session'
 import { Ut2ScheduleRow } from './Ut2ScheduleRow'
 import { scheduleCopy as copy } from './scheduleCopy'
@@ -128,7 +128,7 @@ export function Ut2ArrangePage({ onStart }: { onStart?: (firstCardId: Ut2CardId)
                 <button
                   type="button"
                   className={styles.handle}
-                  aria-label={copy.handleLabel(`${role.name} ${role.activityName}`)}
+                  aria-label={copy.handleLabel(`${role.name} ${role.activityName} ${UT2_ACTIONS.find((action) => action.id === card.action)?.label ?? ''}`)}
                   onPointerDown={(event) => handlePointerDown(event, index)}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerEnd}

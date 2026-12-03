@@ -1,6 +1,6 @@
 // 미리보기용 예시 온보딩 값. 저장 함수로 넣으므로 실제 흐름과 같은 검증을 거친다.
+// 미리보기 페이지는 메모리에만 저장하므로(index.html의 data-ut2-storage="memory") 앱 세션을 바꾸지 않는다.
 import {
-  UT2_STORAGE_KEY,
   getUt2Cards,
   saveUt2Actions,
   saveUt2Conditions,
@@ -31,9 +31,4 @@ export function seedUt2Preview(sample: PreviewSample) {
     'role-b:checklist': { action: 'checklist', timing: 'firstVisit' },
   })
   saveUt2Position({ screen: 'schedule' })
-}
-
-/** 미리보기에서 처음부터 다시 볼 때만 쓴다. 2차 앱에는 진행자 초기화가 없다 */
-export function clearUt2Preview() {
-  window.localStorage.removeItem(UT2_STORAGE_KEY)
 }
