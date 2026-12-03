@@ -1,0 +1,46 @@
+/* 미리보기 전용 꾸밈 */
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap-500);
+  padding: var(--padding-500);
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-100);
+  width: 220px;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-body-small-font);
+}
+
+.tools strong {
+  color: var(--color-text-primary);
+}
+
+.tools button {
+  padding: var(--padding-100);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-100);
+  background: var(--color-surface-default);
+  cursor: pointer;
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  width: 375px;
+  height: 812px;
+  overflow: hidden;
+  outline: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+}
+
+.placeholder {
+  margin: auto;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-body-small-font);
+  text-align: center;
+}

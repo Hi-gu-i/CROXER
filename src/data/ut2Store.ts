@@ -9,6 +9,9 @@ import { UT2_KIND_DEFAULTS, UT2_ROLE_DICTIONARY, type Ut2KindDefaults } from './
 import {
   UT2_ROLE_IDS,
   UT2_TIME_SLOTS,
+  type Ut2ChoosePriority,
+  type Ut2PlaceOptionId,
+  type Ut2RescheduleOptionId,
   type Ut2ActionCondition,
   type Ut2ActionKind,
   type Ut2BlockInput,
@@ -36,7 +39,7 @@ import {
 
 export const UT2_STORAGE_KEY = 'croxer-ut2-session'
 /** 저장 형식이 바뀌면 올린다. 다른 값으로 저장된 세션은 버리고 처음부터 시작한다 */
-const UT2_SESSION_VERSION = 'ut2-v1'
+const UT2_SESSION_VERSION = 'ut2-v2'
 
 // ── 세션 읽기·쓰기 ───────────────────────────────────
 function createInitialSession(): Ut2Session {
@@ -57,7 +60,14 @@ function createInitialSession(): Ut2Session {
   }
 }
 
+/**
+ * 개발용 미리보기 페이지(블록 갤러리 등)는 index.html의 <html data-ut2-storage="memory">로 표시한다.
+ * 이런 페이지는 브라우저 저장소를 읽거나 쓰지 않고 다른 탭의 변경도 받지 않아, 같은 주소에서 테스트 중인 앱 세션을 건드리지 않는다
+ */
+const isMemoryOnly = typeof document !== 'undefined' && document.documentElement.dataset.ut2Storage === 'memory'
+
 function storageArea(): Storage | null {
+  if (isMemoryOnly) return null
   try {
     return typeof window === 'undefined' ? null : window.localStorage
   } catch {
@@ -97,7 +107,7 @@ function commit(update: (current: Ut2Session) => Ut2Session) {
 }
 
 // 같은 브라우저의 다른 탭에서 바꾼 세션을 반영한다. 받은 값은 이미 저장소에 있으므로 다시 쓰지 않는다
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isMemoryOnly) {
   window.addEventListener('storage', (event) => {
     if (event.key !== UT2_STORAGE_KEY) return
     session = parseStoredSession(event.newValue) ?? createInitialSession()
@@ -168,6 +178,11 @@ function areCardsReady(current: Ut2Session = session) {
 export interface Ut2RoleWords extends Ut2KindDefaults {
   /** 사전에서 찾았으면 true, 종류 기본값이면 false */
   isFromDictionary: boolean
+}
+
+/** 역할 이름·종류로 사전 단어를 찾는다. 세션을 읽지 않아 블록과 갤러리에서도 쓴다 */
+export function getUt2WordsForRole(role: Pick<Ut2RoleDraft, 'name' | 'kind'>): Ut2RoleWords {
+  return wordsFor(role.name, role.kind)
 }
 
 function wordsFor(roleName: string, kind: Ut2RoleKind): Ut2RoleWords {
@@ -457,5 +472,69 @@ export function getUt2Progress(): Ut2Progress {
 /** 역할의 활동 시각 문구. 예: 07:00 */
 export function getUt2RoleTime(roleId: Ut2RoleId): string | null {
   const role = session.roles[roleId]
-  return role ? (UT2_TIME_SLOTS.find((slot) => slot.id === role.timeSlot)?.time ?? null) : null
+  return role ? getUt2TimeOfRole(role) : null
+}
+
+// ── 블록 선택지 (바꾸기·고르기) ─────────────────────────
+// 세션을 읽지 않고 역할 값만으로 계산한다. 블록과 갤러리가 같은 값을 쓴다.
+
+/** 역할의 활동 시각. 예: 07:00 */
+export function getUt2TimeOfRole(role: Pick<Ut2RoleDraft, 'timeSlot'>): string {
+  return UT2_TIME_SLOTS.find((slot) => slot.id === role.timeSlot)?.time ?? ''
+}
+
+function addHours(time: string, hours: number): string {
+  const [hour, minute] = time.split(':').map(Number)
+  return `${String(Math.min(hour + hours, 23)).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
+
+export interface Ut2RescheduleChoice {
+  id: Ut2RescheduleOptionId
+  /** 선택지 카드 문구. 예: 내일 같은 시각 07:00 */
+  label: string
+  /** 바뀐 뒤 값. 전후 비교·결과 한 줄·알리기에 쓴다. 예: 내일 07:00 */
+  toLabel: string
+}
+
+/** 바꾸기 2단계 대안 세 개. 오늘 늦게는 원래 시각에서 3시간 뒤(23시를 넘지 않음) */
+export function getUt2RescheduleChoices(role: Pick<Ut2RoleDraft, 'timeSlot'>): Ut2RescheduleChoice[] {
+  const time = getUt2TimeOfRole(role)
+  const later = addHours(time, 3)
+  return [
+    { id: 'later', label: `오늘 늦게 ${later}`, toLabel: `오늘 ${later}` },
+    { id: 'tomorrow', label: `내일 같은 시각 ${time}`, toLabel: `내일 ${time}` },
+    { id: 'saturday', label: '이번 토요일 10:00', toLabel: '이번 토요일 10:00' },
+  ]
+}
+
+export interface Ut2PlaceChoice {
+  id: Ut2PlaceOptionId
+  /** 장소 단어 + A·B·C. 예: 합주실 A */
+  name: string
+  /** 비교 수치(표시용 문구). 예시 값이며 실제 장소 정보가 아니다 */
+  distance: string
+  roomy: string
+  cost: string
+  /** 참가자가 고른 우선순위에 맞는 후보 */
+  isRecommended: boolean
+}
+
+/** 후보마다 한 가지가 뛰어나다. A 가까움, B 비용, C 여유. 고른 우선순위에 맞는 후보를 추천한다 */
+const PLACE_PROFILES: readonly { id: Ut2PlaceOptionId; letter: string; distance: string; roomy: string; cost: string; bestAt: Ut2ChoosePriority }[] = [
+  { id: 'a', letter: 'A', distance: '350m', roomy: '2타임', cost: '1.2만원', bestAt: 'near' },
+  { id: 'b', letter: 'B', distance: '800m', roomy: '1타임', cost: '8천원', bestAt: 'cheap' },
+  { id: 'c', letter: 'C', distance: '1.2km', roomy: '4타임', cost: '1만원', bestAt: 'roomy' },
+]
+
+/** 고르기 후보 세 개 */
+export function getUt2PlaceChoices(role: Pick<Ut2RoleDraft, 'name' | 'kind'>, priority: Ut2ChoosePriority): Ut2PlaceChoice[] {
+  const { placeWord } = getUt2WordsForRole(role)
+  return PLACE_PROFILES.map((profile) => ({
+    id: profile.id,
+    name: `${placeWord} ${profile.letter}`,
+    distance: profile.distance,
+    roomy: profile.roomy,
+    cost: profile.cost,
+    isRecommended: profile.bestAt === priority,
+  }))
 }

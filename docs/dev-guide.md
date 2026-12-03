@@ -137,7 +137,7 @@
 | `Ut2ScheduleCard` | 카드 ID, 역할, 액션, 조건, 상태(1차와 같은 `waiting` · `in_progress` · `done`), 순서상 위치(1~4) | 오늘의 일정, 일정 조정, 홈 |
 | `Ut2BlockInput` | 카드, 역할 프로필, 같은 역할의 앞 결과(`carryOvers`), 이어서 할 때 복원할 진행 상태(`resume`, 처음이면 `null`) | 고정 틀이 핵심 블록에 넘김 |
 | `Ut2BlockProgress` | 블록 안 단계(`step`)와 중간 선택(`draft`) | 블록이 선택할 때마다 저장. 홈에 갔다 와도 멈춘 단계와 선택이 그대로 보임 |
-| `Ut2BlockDraft` | 바꾸기: 고른 대안(`later`·`tomorrow`·`saturday`, 고르기 전 `null`) / 고르기: 고른 장소(`a`·`b`·`c`, 고르기 전 `null`) / 알리기: 말투(`polite`·`short`) / 챙기기: 체크한 항목 번호 | `Ut2BlockProgress`의 중간 선택. 처음 값은 `getUt2InitialBlockDraft(액션)`. 알리기는 초안이 '정중하게'로 먼저 보이고 칩으로 바꾸므로 고르지 않은 상태가 없다 |
+| `Ut2BlockDraft` | 바꾸기: 1단계 고른 것(`decision`: `move` 옮기기 · `keep` 그대로 두기, 고르기 전 `null`)과 2단계 고른 대안(`later`·`tomorrow`·`saturday`, 고르기 전 `null`) / 고르기: 고른 장소(`a`·`b`·`c`, 고르기 전 `null`) / 알리기: 말투(`polite`·`short`) / 챙기기: 체크한 항목 번호 | `Ut2BlockProgress`의 중간 선택. 처음 값은 `getUt2InitialBlockDraft(액션)`. 알리기는 초안이 '정중하게'로 먼저 보이고 칩으로 바꾸므로 고르지 않은 상태가 없다 |
 | `Ut2BlockResult` | 결과 한 줄(`summary`), 다음 액션에 넘길 값(`carryOver`), 끝난 시각 | 핵심 블록이 끝나면 돌려줌 → 전환 화면, 같은 역할의 다음 액션 |
 | `Ut2CarryOver` | 바꾸기: 원래 시각·고른 대안 / 고르기: 고른 장소 | 같은 역할의 알리기 본문. 다른 역할로는 넘어가지 않음 |
 | `Ut2Position` | 온보딩 단계, 일정, 일정 조정, 액션(카드 ID), 전환(방금 끝난 카드 ID), 끝남 | 홈의 이어서 하기 |
@@ -149,7 +149,7 @@
 | --- | --- | --- |
 | 온보딩 | `getUt2RoleDraft(역할 ID)` — 액션 전 값 또는 `null`, `getUt2Role(역할 ID)` — 완성된 프로필 또는 `null`, `suggestUt2ActivityName(역할 이름, 종류)` — 사전의 대표 활동 이름, 없으면 역할 이름, `getUt2ReasonChoices(역할 ID)` — 이유 후보 3개, `getUt2RecipientChoices(역할 ID)` — 함께하는 사람(있으면 먼저)과 상대 호칭 | `saveUt2Role(Ut2RoleDraft)`, `saveUt2Actions(역할 ID, 액션 두 개)` — 역할을 먼저 저장해야 함, `saveUt2Conditions(조건 목록)` — 카드 목록은 세션에 저장된 역할별 액션에서 만들고 순서를 역할 A 두 장, 역할 B 두 장으로 정함. 셋 다 검증에 걸리면 저장하지 않고 오류 목록을 돌려주며, 빈 배열이면 저장된 것. 순서를 확정한 뒤에는 저장하지 않음 |
 | 오늘의 일정·일정 조정 | `getUt2Cards()` — 정한 순서대로 네 장, 온보딩을 마치기 전이면 빈 배열 | `saveUt2CardOrder(카드 ID 네 개)` — 네 장을 빠짐없이 한 번씩, 확정 뒤에는 `false`, `confirmUt2Order()` — 첫 카드를 진행 중으로 바꾸고 위치를 그 카드의 액션 화면으로 옮긴 뒤 카드 ID를 돌려줌(준비 전이면 `null`) |
-| 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` — 카드·역할·같은 역할 앞 결과·복원할 진행 상태, `getUt2RoleWords(역할 ID)` — 장소 단어·장소 예시·상대 호칭·이유 후보·챙길 항목, `getUt2RoleTime(역할 ID)` — 예: `07:00` | `saveUt2BlockProgress(카드 ID, Ut2BlockProgress)` — 단계나 선택이 바뀔 때마다, `completeUt2Card(결과)` — 결과는 `Ut2BlockResultInput`(끝난 시각은 저장 함수가 찍음). 카드를 끝냄으로 바꾸고 위치를 전환 화면(마지막이면 끝남)으로 옮긴 뒤 다음 카드 ID 또는 `null`을 돌려줌. 두 번 눌려도 결과는 처음 것만 남음 |
+| 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` — 카드·역할·같은 역할 앞 결과·복원할 진행 상태, `getUt2RoleWords(역할 ID)` — 장소 단어·장소 예시·상대 호칭·이유 후보·챙길 항목, `getUt2RoleTime(역할 ID)` — 예: `07:00`. 블록과 갤러리는 세션 대신 역할 값으로 계산하는 `getUt2WordsForRole(역할)`, `getUt2TimeOfRole(역할)`, `getUt2RescheduleChoices(역할)` — 바꾸기 대안 3개(오늘 늦게는 원래 시각 + 3시간), `getUt2PlaceChoices(역할, 우선순위)` — 고르기 후보 3개를 쓴다 | `saveUt2BlockProgress(카드 ID, Ut2BlockProgress)` — 단계나 선택이 바뀔 때마다, `completeUt2Card(결과)` — 결과는 `Ut2BlockResultInput`(끝난 시각은 저장 함수가 찍음). 카드를 끝냄으로 바꾸고 위치를 전환 화면(마지막이면 끝남)으로 옮긴 뒤 다음 카드 ID 또는 `null`을 돌려줌. 두 번 눌려도 결과는 처음 것만 남음 |
 | 전환 화면·홈 | `getUt2Position()` — 멈춘 곳(홈에 들어가는 것만으로는 바뀌지 않음), `getUt2Result(카드 ID)`, `getUt2Progress()` — 끝난 개수·전체 개수·다음 카드 | `saveUt2Position(위치)` — 흐름에 맞지 않으면 `false`. 액션 화면은 순서 확정 뒤 다음에 할 카드로만 갈 수 있고 그 카드를 진행 중으로 바꿈. 온보딩·일정·일정 조정은 확정 전에만, 끝남은 네 장을 다 끝낸 뒤에만 |
 
 **저장 함수를 부르는 곳 (2026-12-02 정함).** 같은 값을 두 화면이 따로 저장하면 이어하기가 꼬이므로, 값마다 부르는 곳을 하나로 정한다.
@@ -164,6 +164,15 @@
 | 홈(민선) | 없음 | 홈에 들어가도 위치는 그대로다. '이어서 하기'는 `getUt2Position()`의 화면을 연다 |
 
 블록은 `saveUt2Position`을 부르지 않고, 고정 틀은 블록의 진행 상태를 저장하지 않는다. 블록이 끝난 뒤 전환 화면이나 끝남으로 옮기는 일은 `completeUt2Card`가 한다.
+
+**블록과 틀의 약속.** 핵심 블록 컴포넌트는 모두 `Ut2BlockProps`(`src/features/ut2-blocks/shared/blockContract.ts`)를 받는다. 틀(민선)은 `getUt2BlockInput(카드 ID)` 값을 `input`으로 넘기고, 카드가 바뀔 때 블록이 새로 그려지도록 `key`에 카드 ID를 넣는다. 하단 버튼은 틀이 그리지만 문구·활성 여부·누를 때 할 일은 블록이 `onFooterChange({ label, isEnabled, onPress })`로 알린다. 틀은 `useState`의 set 함수처럼 바뀌지 않는 함수를 넘긴다. 블록은 공용 부품(`shared/BlockParts.tsx`)과 상태 도구(`shared/useUt2BlockState.ts`의 `useUt2BlockProgress`·`useUt2BlockFooter`)로 만들고, 헤더·홈 버튼·진행 표시·맥락 줄·하단 버튼은 그리지 않는다. 부품 모양은 개발 서버에서 `/src/features/ut2-blocks/gallery/index.html`(갤러리, 앱과 연결하지 않음)로 시안과 비교한다. 갤러리처럼 개발 중에만 여는 미리보기 페이지는 `index.html`에 `<html data-ut2-storage="memory">`를 붙인다. 그러면 2차 저장 함수가 브라우저 저장소를 읽거나 쓰지 않아, 같은 주소에서 테스트 중인 앱 세션(`croxer-ut2-session`)을 바꾸지 않는다.
+
+**바꾸기·고르기 블록 (2026-12-04 정함).** 바꾸기는 `reschedule/RescheduleBlock.tsx`, 고르기는 `choose/ChooseBlock.tsx`이고 문구는 각 폴더의 `rescheduleCopy.ts`·`chooseCopy.ts`에 모았다(확정 전 문구 포함, 문구가 정해지면 이 파일만 고친다). 조사는 `shared/josa.ts`의 `withJosa`로 붙인다.
+- 블록이 끝나면 결과 한 줄만 남는 단계를 보여주고, 거기서 하단 '다음'을 누를 때 `completeUt2Card`를 부른다. 그다음 위치가 전환 화면(마지막이면 끝남)으로 옮겨진다.
+- 바꾸기에서 '그대로 두기'를 고르면 2·3단계 없이 바로 결과 한 줄('07:00 그대로')로 가고, 알리기에 넘기는 값은 없다. 옮기면 결과는 '07:00 → 내일 07:00', 넘기는 값은 원래 시각과 바뀐 뒤 값이다.
+- 고르기 후보는 세 개로 고정하고 하나씩 뛰어나게 했다(A 가까움 350m·2타임·1.2만원, B 비용 800m·1타임·8천원, C 여유 1.2km·4타임·1만원). 고른 우선순위에 맞는 후보에 추천 배지를 붙이고, 다른 후보도 고를 수 있다. 이름은 사전의 장소 단어에 A·B·C를 붙인다. 수치는 예시 값이다.
+
+**오늘의 일정·일정 조정 화면.** `src/features/ut2-schedule/`의 `Ut2SchedulePage`(오늘의 일정)와 `Ut2ArrangePage`(일정 조정)다. 1차 브리핑 배치를 따르고, 카드에는 역할 태그(A 노랑·B 보라), 역할의 활동 시각, 활동 이름, 액션과 고른 조건 한 줄을 보여 준다. 오늘의 일정의 '순서 정하기'는 `saveUt2Position({ screen: 'arrange' })`, 일정 조정은 손잡이로 끌거나 위아래 화살표로 옮기면 놓는 순간 `saveUt2CardOrder`, '이 순서로 시작'은 `confirmUt2Order`를 부른다. 두 버튼이 같은 자리라 일정 조정에 들어온 직후 0.5초는 시작을 받지 않는다(두 번 눌러 순서를 건너뛰지 않게). 앱 연결(`App.tsx`)은 저장된 위치가 `schedule`·`arrange`일 때 이 두 화면을 띄우면 된다. 문구는 `scheduleCopy.ts`에 모았다(확정 전). 개발 서버에서 `/src/features/ut2-schedule/preview/index.html`(앱과 연결하지 않음)을 열면 예시 온보딩 값을 넣고 두 화면을 이어서 볼 수 있다. 미리보기는 `data-ut2-storage="memory"`로 메모리에만 저장해 앱 세션을 바꾸지 않고, 새로고침하면 처음부터 다시 시작한다. 손잡이 이름에는 같은 역할의 두 카드를 구분하도록 액션 이름을 넣는다.
 
 **역할 사전(임시).** 사전 파일의 형식·위치는 아직 정하지 않았다. 그때까지 `src/data/ut2RoleDictionary.ts`에 엑셀 초안의 작성 예시 두 줄(수영·밴드)과 종류 기본값 4개를 넣어 두었다. 역할 이름이나 비슷한 이름이 공백·대소문자와 상관없이 맞으면 사전 단어를, 없으면 참가자가 고른 종류의 기본값을 쓴다. 화면은 이 파일을 직접 읽지 않고 `getUt2RoleWords` 같은 조회 함수를 쓴다.
 
@@ -221,6 +230,9 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
+| 1.15 | 2026-12-04 | Claude Code · 지유 요청 | 오늘의 일정·일정 조정 화면(`src/features/ut2-schedule/`)이 부르는 저장 함수, 두 번 눌러 순서를 건너뛰지 않게 한 처리, 앱 연결이 띄울 위치, 개발용 미리보기 위치를 적음. 미리보기는 #144의 `data-ut2-storage="memory"`를 써서 앱 세션에 예시 값을 쓰거나 지우지 않게 함 |
+| 1.14 | 2026-12-04 | Claude Code · 지유 요청 | 바꾸기·고르기 블록을 만들고 정한 흐름을 적음: 결과 한 줄에서 '다음'을 누를 때 카드를 끝냄, 그대로 두기는 바로 끝남, 고르기 후보 3개는 하나씩 뛰어난 고정 값. 바꾸기 중간 선택에 1단계 고른 것(`decision`)을 더하고, 역할 값으로 계산하는 선택지 함수 4개를 추가함. 저장 형식이 바뀌어 `ut2-v2`로 올림. 갤러리처럼 개발용 미리보기 페이지는 `data-ut2-storage="memory"`로 브라우저 저장소를 쓰지 않게 함(갤러리 예시 카드 ID가 실제 세션과 같아 누르면 테스트 중인 세션이 바뀌었음) |
+| 1.13 | 2026-12-04 | Claude Code · 지유 요청 | 블록과 틀이 주고받는 약속(`Ut2BlockProps`, 하단 버튼을 블록이 `onFooterChange`로 알림, 카드 ID를 `key`로)과 블록 공용 부품·상태 도구·갤러리 위치를 적음. 민선의 액션 화면 틀과 블록이 같은 모양으로 맞물리게 하려는 것 |
 | 1.12 | 2026-12-02 | Claude Code · 지유 요청 | 2차 저장·조회 함수(`src/data/ut2Store.ts`)와 `useUt2Session` 훅을 만들고 '함수(예정)' 표를 실제 함수 표로 바꿈. 사전 단어 조회(`getUt2RoleWords`)·활동 시각(`getUt2RoleTime`)을 추가하고, 확정 뒤 온보딩 저장 막기·다음 카드로만 이동·두 번 눌러도 결과 유지 같은 흐름 규칙을 적음. 홈은 위치를 바꾸지 않고, 온보딩·일정 화면도 `saveUt2Position`을 부른다고 저장 함수 표를 바로잡음. 역할 사전이 정해지기 전까지 쓸 임시 사전 파일을 적음 |
 | 1.11 | 2026-12-02 | Claude Code · 지유 요청 | 2차 저장 방식을 정함: 2차 전용 키 `croxer-ut2-session`에 브라우저 저장만 하고, MAZE로 각자 기기에서 테스트하므로 다른 기기 연결과 진행자 초기화(`resetUt2Session`)는 두지 않음. 블록·고정 틀·온보딩·일정 화면이 어떤 저장 함수를 언제 부르는지 표로 정해, 같은 값을 두 곳에서 저장해 이어하기가 꼬이지 않게 함 |
 | 1.10 | 2026-12-02 | Claude Code · 지유 요청 | 2차 UT 체험 데이터 초안 추가: `src/data/ut2Types.ts`의 역할 프로필·액션 조건·일정 카드·블록이 주고받는 값·진행 위치·역할 사전 타입과 고르는 값 목록, 예정 함수 이름. 민선 검토 요청을 반영해 액션 전 역할(`Ut2RoleDraft`)을 따로 저장하고, 홈에서 돌아오면 블록의 단계와 중간 선택(`Ut2BlockProgress`)까지 복원하며, 입력 검증은 저장 함수가 최종으로 하고 화면은 같은 규칙(`src/data/ut2Validation.ts`)으로 오류를 보여주도록 정함(조건 검증은 저장된 액션 기준, 글자 수는 화면 글자 단위). 알리기 말투는 '정중하게'로 시작해 고르지 않은 상태를 두지 않음. 역할 종류는 4개로 고정. 저장 직전 `normalizeUt2RoleDraft`로 앞뒤 공백을 지우고 빈 함께하는 사람은 `null`로 저장하며(빈 문자열이면 알리기 받는 사람이 '님'만 남음), 비어 있을 때 오류 문구를 역할 이름·활동 이름으로 나눔. 민선의 온보딩·고정 틀 작업과 지유의 블록 작업이 같은 모양으로 맞물리게 먼저 정함 |

@@ -1,0 +1,231 @@
+/* 오늘의 일정·일정 조정. 1차 브리핑 배치를 따르고 값은 토큰만 쓴다(docs/ui-guide.md).
+   color-text-tertiary는 대비가 낮아 글자에 쓰지 않는다. */
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--padding-card-md) var(--padding-ios-x) 0;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.title {
+  margin: 0;
+  font: var(--type-ios-title-small-font);
+  letter-spacing: var(--type-ios-title-small-tracking);
+}
+
+.description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+  letter-spacing: var(--type-ios-caption-large-tracking);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 한 자리 = [순서 번호·세로선 | 카드] + 자리 사이 여백. 세로선이 여백까지 이어진다 */
+.item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto var(--gap-md);
+  column-gap: var(--gap-md);
+}
+
+.item:last-child {
+  grid-template-rows: auto;
+}
+
+.rail {
+  position: relative;
+  grid-row: 1 / -1;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--padding-card-sm);
+  font: var(--type-ios-caption-large-font);
+}
+
+.rail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid var(--color-border-color);
+}
+
+.railFirst::before {
+  top: calc(var(--padding-card-sm) + 0.5lh);
+}
+
+.railLast::before {
+  bottom: auto;
+  height: calc(var(--padding-card-sm) + 0.5lh);
+}
+
+.badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 1lh;
+  block-size: 1lh;
+  border-radius: var(--radius-control-sm);
+  background: var(--color-brand-default);
+  color: var(--color-text-inverse);
+}
+
+.cardSlot {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  padding: var(--padding-card-sm);
+  border-radius: var(--radius-card-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  min-width: 0;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  min-width: 0;
+  margin-bottom: var(--gap-xs);
+}
+
+.tag {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  flex: none;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.activityName,
+.actionLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activityName {
+  font: var(--type-ios-body-accent-font);
+  letter-spacing: var(--type-ios-body-accent-tracking);
+}
+
+.actionLine {
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+}
+
+/* 끄는 동안 다른 카드는 부드럽게 비켜 준다. 번호는 움직이지 않는다 */
+.isDragging .cardSlot {
+  transition: transform 160ms ease;
+}
+
+.isDragging .isActive .cardSlot {
+  position: relative;
+  z-index: 1;
+  transition: none;
+}
+
+.isDragging .isActive .card {
+  box-shadow: var(--shadow-glass);
+}
+
+.handle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-card-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  background: var(--color-bg-subtle);
+  cursor: grabbing;
+}
+
+.handle:focus-visible,
+.primary:focus-visible {
+  outline: 2px solid var(--color-brand-default);
+  outline-offset: 2px;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: var(--padding-card-md) 0 var(--padding-section);
+  background: var(--color-bg-subtle);
+}
+
+.primary {
+  width: 100%;
+  padding: var(--padding-card-sm) var(--padding-control-x);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-brand-default);
+  color: var(--color-text-inverse);
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+  cursor: pointer;
+}
+
+.primary:active {
+  background: var(--color-brand-pressed);
+}
+
+.primary:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-disabled);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isDragging .cardSlot {
+    transition: none;
+  }
+}

@@ -1,0 +1,297 @@
+/* 핵심 블록 공용 부품. 값은 토큰만 쓴다(docs/ui-guide.md).
+   color-text-tertiary·color-border-strong은 대비가 낮아 글자에 쓰지 않는다. */
+
+.block {
+  width: 100%;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans);
+}
+
+/* ── 단계 점 ── */
+.dots {
+  display: flex;
+  gap: var(--gap-100);
+  height: 8px;
+  margin-bottom: var(--gap-300);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-050);
+  background: var(--color-gray-500);
+  transition: width 200ms ease-out, background-color 200ms ease-out;
+}
+
+.dotActive {
+  width: 20px;
+  background: var(--color-bg-brand);
+}
+
+/* ── 질문 제목: 20/28, 최대 2줄 ── */
+.title {
+  display: -webkit-box;
+  margin: 0 0 var(--gap-300);
+  overflow: hidden;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-400);
+  letter-spacing: var(--letter-spacing-200);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ── 카드·체크 행 공통 ── */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-100);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: var(--padding-300);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-200);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cardSimple {
+  justify-content: center;
+  height: 56px;
+}
+
+.cardRich {
+  gap: var(--gap-100);
+}
+
+.card:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--color-bg-brand);
+  outline-offset: 2px;
+}
+
+/* 고름: 테두리 2px, 안쪽 여백은 1px 줄여 크기를 그대로 둔다 */
+.selected {
+  padding: calc(var(--padding-300) - 1px);
+  border: 2px solid var(--color-bg-brand);
+}
+
+/* 눌림: 손가락을 올린 동안 */
+.card:active,
+.pressed {
+  padding: var(--padding-300);
+  border: 1px solid var(--color-brand-light);
+  background: var(--color-bg-subtle);
+  box-shadow: none;
+  transform: scale(0.98);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-200);
+  min-height: 24px;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-250);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-250);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radio,
+.checkbox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-gray-500);
+  color: var(--color-text-inverse);
+  stroke-width: 3.5;
+}
+
+.radio {
+  border-radius: var(--radius-999);
+}
+
+.checkbox {
+  border-radius: var(--radius-100);
+}
+
+.radioOn,
+.checkboxOn {
+  border: none;
+  background: var(--color-bg-brand);
+}
+
+.roleDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-999);
+}
+
+.cornerDot {
+  position: absolute;
+  top: var(--gap-100);
+  right: var(--gap-100);
+}
+
+/* 처음 가는 날 추가 항목 */
+.extra {
+  border: 1px dashed var(--color-brand-light);
+  box-shadow: none;
+}
+
+.extra.selected {
+  border: 2px solid var(--color-bg-brand);
+}
+
+.extraChip,
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-999);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-blue-800);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.extraChip {
+  height: 24px;
+  padding: 0 var(--padding-100);
+  font-size: var(--font-size-100);
+}
+
+.badge {
+  align-self: flex-start;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 var(--padding-200);
+  overflow: hidden;
+  font-size: var(--font-size-150);
+  text-overflow: ellipsis;
+}
+
+/* ── 칩 ── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-100);
+}
+
+.chip {
+  height: 40px;
+  margin: 0;
+  padding: 0 var(--padding-300);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-999);
+  background: var(--color-surface-default);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-250);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chipOn {
+  border-color: var(--color-bg-brand);
+  background: var(--color-bg-brand);
+  color: var(--color-text-inverse);
+}
+
+.chip:active,
+.chipPressed {
+  border-color: var(--color-brand-light);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-blue-800);
+}
+
+/* ── 목록 위 작은 글자 ── */
+.caption {
+  margin: 0 0 var(--gap-100);
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+  letter-spacing: var(--type-ios-caption-large-tracking);
+}
+
+.captionStrong {
+  margin-top: var(--gap-300);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ── 결과 한 줄 ── */
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-100);
+  height: 48px;
+  padding: 0 var(--padding-300);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-150);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+}
+
+.resultRole {
+  flex: none;
+  max-width: 96px;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultSummary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-250);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-250);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultCheck {
+  display: flex;
+  flex: none;
+  color: var(--color-bg-brand);
+  stroke-width: 2.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .card,
+  .chip {
+    transition: none;
+  }
+
+  .card:active,
+  .pressed {
+    transform: none;
+  }
+}
