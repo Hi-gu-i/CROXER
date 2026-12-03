@@ -40,7 +40,7 @@ const noop = () => {}
 function LiveSkeleton() {
   const [selected, setSelected] = useState<string | null>(null)
   const [step, setStep] = useState(0)
-  const options = ['오늘 늦게', '내일 같은 시각 07:00', '이번 토요일 10:00']
+  const options = ['오늘 늦게 10:00', '내일 같은 시각 07:00', '이번 토요일 10:00']
   return (
     <>
       <Ut2BlockLayout stepCount={3} step={step} title="언제로 옮길까요?">
@@ -127,7 +127,7 @@ export function Ut2BlockGallery() {
         <Frame file="Main" name="공통 / 뼈대 / 4개 영역">
           <Ut2BlockLayout stepCount={3} step={1} title="언제로 옮길까요?">
             <Ut2OptionList label="옮길 시간">
-              <Ut2OptionCard label="오늘 늦게" roleId="role-a" isSelected={false} onSelect={noop} />
+              <Ut2OptionCard label="오늘 늦게 10:00" roleId="role-a" isSelected={false} onSelect={noop} />
               <Ut2OptionCard label="내일 같은 시각 07:00" roleId="role-a" isSelected onSelect={noop} />
               <Ut2OptionCard label="이번 토요일 10:00" roleId="role-a" isSelected={false} onSelect={noop} />
             </Ut2OptionList>

@@ -165,7 +165,7 @@
 
 블록은 `saveUt2Position`을 부르지 않고, 고정 틀은 블록의 진행 상태를 저장하지 않는다. 블록이 끝난 뒤 전환 화면이나 끝남으로 옮기는 일은 `completeUt2Card`가 한다.
 
-**블록과 틀의 약속.** 핵심 블록 컴포넌트는 모두 `Ut2BlockProps`(`src/features/ut2-blocks/shared/blockContract.ts`)를 받는다. 틀(민선)은 `getUt2BlockInput(카드 ID)` 값을 `input`으로 넘기고, 카드가 바뀔 때 블록이 새로 그려지도록 `key`에 카드 ID를 넣는다. 하단 버튼은 틀이 그리지만 문구·활성 여부·누를 때 할 일은 블록이 `onFooterChange({ label, isEnabled, onPress })`로 알린다. 틀은 `useState`의 set 함수처럼 바뀌지 않는 함수를 넘긴다. 블록은 공용 부품(`shared/BlockParts.tsx`)과 상태 도구(`shared/useUt2BlockState.ts`의 `useUt2BlockProgress`·`useUt2BlockFooter`)로 만들고, 헤더·홈 버튼·진행 표시·맥락 줄·하단 버튼은 그리지 않는다. 부품 모양은 개발 서버에서 `/src/features/ut2-blocks/gallery/index.html`(갤러리, 앱과 연결하지 않음)로 시안과 비교한다.
+**블록과 틀의 약속.** 핵심 블록 컴포넌트는 모두 `Ut2BlockProps`(`src/features/ut2-blocks/shared/blockContract.ts`)를 받는다. 틀(민선)은 `getUt2BlockInput(카드 ID)` 값을 `input`으로 넘기고, 카드가 바뀔 때 블록이 새로 그려지도록 `key`에 카드 ID를 넣는다. 하단 버튼은 틀이 그리지만 문구·활성 여부·누를 때 할 일은 블록이 `onFooterChange({ label, isEnabled, onPress })`로 알린다. 틀은 `useState`의 set 함수처럼 바뀌지 않는 함수를 넘긴다. 블록은 공용 부품(`shared/BlockParts.tsx`)과 상태 도구(`shared/useUt2BlockState.ts`의 `useUt2BlockProgress`·`useUt2BlockFooter`)로 만들고, 헤더·홈 버튼·진행 표시·맥락 줄·하단 버튼은 그리지 않는다. 부품 모양은 개발 서버에서 `/src/features/ut2-blocks/gallery/index.html`(갤러리, 앱과 연결하지 않음)로 시안과 비교한다. 갤러리처럼 개발 중에만 여는 미리보기 페이지는 `index.html`에 `<html data-ut2-storage="memory">`를 붙인다. 그러면 2차 저장 함수가 브라우저 저장소를 읽거나 쓰지 않아, 같은 주소에서 테스트 중인 앱 세션(`croxer-ut2-session`)을 바꾸지 않는다.
 
 **바꾸기·고르기 블록 (2026-12-04 정함).** 바꾸기는 `reschedule/RescheduleBlock.tsx`, 고르기는 `choose/ChooseBlock.tsx`이고 문구는 각 폴더의 `rescheduleCopy.ts`·`chooseCopy.ts`에 모았다(확정 전 문구 포함, 문구가 정해지면 이 파일만 고친다). 조사는 `shared/josa.ts`의 `withJosa`로 붙인다.
 - 블록이 끝나면 결과 한 줄만 남는 단계를 보여주고, 거기서 하단 '다음'을 누를 때 `completeUt2Card`를 부른다. 그다음 위치가 전환 화면(마지막이면 끝남)으로 옮겨진다.
@@ -228,7 +228,7 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
-| 1.14 | 2026-12-04 | Claude Code · 지유 요청 | 바꾸기·고르기 블록을 만들고 정한 흐름을 적음: 결과 한 줄에서 '다음'을 누를 때 카드를 끝냄, 그대로 두기는 바로 끝남, 고르기 후보 3개는 하나씩 뛰어난 고정 값. 바꾸기 중간 선택에 1단계 고른 것(`decision`)을 더하고, 역할 값으로 계산하는 선택지 함수 4개를 추가함. 저장 형식이 바뀌어 `ut2-v2`로 올림 |
+| 1.14 | 2026-12-04 | Claude Code · 지유 요청 | 바꾸기·고르기 블록을 만들고 정한 흐름을 적음: 결과 한 줄에서 '다음'을 누를 때 카드를 끝냄, 그대로 두기는 바로 끝남, 고르기 후보 3개는 하나씩 뛰어난 고정 값. 바꾸기 중간 선택에 1단계 고른 것(`decision`)을 더하고, 역할 값으로 계산하는 선택지 함수 4개를 추가함. 저장 형식이 바뀌어 `ut2-v2`로 올림. 갤러리처럼 개발용 미리보기 페이지는 `data-ut2-storage="memory"`로 브라우저 저장소를 쓰지 않게 함(갤러리 예시 카드 ID가 실제 세션과 같아 누르면 테스트 중인 세션이 바뀌었음) |
 | 1.13 | 2026-12-04 | Claude Code · 지유 요청 | 블록과 틀이 주고받는 약속(`Ut2BlockProps`, 하단 버튼을 블록이 `onFooterChange`로 알림, 카드 ID를 `key`로)과 블록 공용 부품·상태 도구·갤러리 위치를 적음. 민선의 액션 화면 틀과 블록이 같은 모양으로 맞물리게 하려는 것 |
 | 1.12 | 2026-12-02 | Claude Code · 지유 요청 | 2차 저장·조회 함수(`src/data/ut2Store.ts`)와 `useUt2Session` 훅을 만들고 '함수(예정)' 표를 실제 함수 표로 바꿈. 사전 단어 조회(`getUt2RoleWords`)·활동 시각(`getUt2RoleTime`)을 추가하고, 확정 뒤 온보딩 저장 막기·다음 카드로만 이동·두 번 눌러도 결과 유지 같은 흐름 규칙을 적음. 홈은 위치를 바꾸지 않고, 온보딩·일정 화면도 `saveUt2Position`을 부른다고 저장 함수 표를 바로잡음. 역할 사전이 정해지기 전까지 쓸 임시 사전 파일을 적음 |
 | 1.11 | 2026-12-02 | Claude Code · 지유 요청 | 2차 저장 방식을 정함: 2차 전용 키 `croxer-ut2-session`에 브라우저 저장만 하고, MAZE로 각자 기기에서 테스트하므로 다른 기기 연결과 진행자 초기화(`resetUt2Session`)는 두지 않음. 블록·고정 틀·온보딩·일정 화면이 어떤 저장 함수를 언제 부르는지 표로 정해, 같은 값을 두 곳에서 저장해 이어하기가 꼬이지 않게 함 |

@@ -60,7 +60,14 @@ function createInitialSession(): Ut2Session {
   }
 }
 
+/**
+ * 개발용 미리보기 페이지(블록 갤러리 등)는 index.html의 <html data-ut2-storage="memory">로 표시한다.
+ * 이런 페이지는 브라우저 저장소를 읽거나 쓰지 않고 다른 탭의 변경도 받지 않아, 같은 주소에서 테스트 중인 앱 세션을 건드리지 않는다
+ */
+const isMemoryOnly = typeof document !== 'undefined' && document.documentElement.dataset.ut2Storage === 'memory'
+
 function storageArea(): Storage | null {
+  if (isMemoryOnly) return null
   try {
     return typeof window === 'undefined' ? null : window.localStorage
   } catch {
@@ -100,7 +107,7 @@ function commit(update: (current: Ut2Session) => Ut2Session) {
 }
 
 // 같은 브라우저의 다른 탭에서 바꾼 세션을 반영한다. 받은 값은 이미 저장소에 있으므로 다시 쓰지 않는다
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !isMemoryOnly) {
   window.addEventListener('storage', (event) => {
     if (event.key !== UT2_STORAGE_KEY) return
     session = parseStoredSession(event.newValue) ?? createInitialSession()
