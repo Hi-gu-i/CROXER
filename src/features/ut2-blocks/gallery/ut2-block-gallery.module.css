@@ -83,3 +83,19 @@
   background: var(--color-surface-muted);
   color: var(--color-text-disabled);
 }
+
+.press {
+  margin-left: var(--gap-050);
+  padding: 0 var(--padding-100);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-050);
+  background: var(--color-surface-default);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-100);
+  cursor: pointer;
+}
+
+.press:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}

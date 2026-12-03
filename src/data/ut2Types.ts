@@ -156,6 +156,12 @@ export type Ut2CarryOver =
       placeName: string
     }
 
+/** 바꾸기 대안. later 오늘 늦게(원래 시각 + 3시간) · tomorrow 내일 같은 시각 · saturday 이번 토요일 10:00 */
+export type Ut2RescheduleOptionId = 'later' | 'tomorrow' | 'saturday'
+
+/** 고르기 후보. 화면에는 "{장소 단어} A·B·C" */
+export type Ut2PlaceOptionId = 'a' | 'b' | 'c'
+
 /** 알리기 말투. polite 정중하게 · short 짧게 */
 export type Ut2NotifyTone = 'polite' | 'short'
 
@@ -166,13 +172,15 @@ export type Ut2NotifyTone = 'polite' | 'short'
 export type Ut2BlockDraft =
   | {
       action: 'reschedule'
-      /** 고른 대안. later 오늘 늦게 · tomorrow 내일 같은 시각 · saturday 이번 토요일 10:00 */
-      optionId: 'later' | 'tomorrow' | 'saturday' | null
+      /** 1단계 알림에서 고른 것. move 옮기기 · keep 그대로 두기(블록이 바로 끝남) */
+      decision: 'move' | 'keep' | null
+      /** 2단계에서 고른 대안 */
+      optionId: Ut2RescheduleOptionId | null
     }
   | {
       action: 'choose'
       /** 고른 장소. a · b · c (화면에는 "{장소 단어} A·B·C") */
-      optionId: 'a' | 'b' | 'c' | null
+      optionId: Ut2PlaceOptionId | null
     }
   | {
       action: 'notify'
@@ -192,7 +200,7 @@ export type Ut2BlockDraft =
 export function getUt2InitialBlockDraft(action: Ut2ActionKind): Ut2BlockDraft {
   switch (action) {
     case 'reschedule':
-      return { action, optionId: null }
+      return { action, decision: null, optionId: null }
     case 'choose':
       return { action, optionId: null }
     case 'notify':

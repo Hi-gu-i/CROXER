@@ -14,6 +14,10 @@ import {
   Ut2OptionList,
   Ut2ResultLine,
 } from '../shared/BlockParts'
+import { ChooseBlock } from '../choose/ChooseBlock'
+import { RescheduleBlock } from '../reschedule/RescheduleBlock'
+import { bandRole, longRole, makeInput, swimRole } from './blockSamples'
+import { LiveBlock } from './LiveBlock'
 import styles from './ut2-block-gallery.module.css'
 
 function Frame({ file, name, memo, children }: { file: string; name: string; memo?: string; children: ReactNode }) {
@@ -74,6 +78,41 @@ function CheckDemo({ roleId }: { roleId: Ut2RoleId }) {
     </>
   )
 }
+
+const swimReason = { action: 'reschedule', reason: '정기 휴관' } as const
+const bandPick = { action: 'choose', priority: 'near' } as const
+const move = (optionId: 'later' | 'tomorrow' | 'saturday' | null) =>
+  ({ action: 'reschedule', decision: 'move', optionId }) as const
+const pick = (optionId: 'a' | 'b' | 'c' | null) => ({ action: 'choose', optionId }) as const
+
+type FrameSpec = [file: string, name: string, input: ReturnType<typeof makeInput>, memo?: string]
+
+const changeFrames: FrameSpec[] = [
+  ['Change01', '바꾸기 / 1단계 / 선택 전', makeInput(swimRole, swimReason, null)],
+  ['Change02', '바꾸기 / 1단계 / 선택 후', makeInput(swimRole, swimReason, { step: 0, draft: move(null) })],
+  ['Change03', '바꾸기 / 2단계 / 선택 전', makeInput(swimRole, swimReason, { step: 1, draft: move(null) })],
+  ['Change04', '바꾸기 / 2단계 / 선택 후 (내일)', makeInput(swimRole, swimReason, { step: 1, draft: move('tomorrow') })],
+  ['Change05', '바꾸기 / 3단계 / 전후 확인', makeInput(swimRole, swimReason, { step: 2, draft: move('tomorrow') })],
+  ['Change06', '바꾸기 / 끝난 상태', makeInput(swimRole, swimReason, { step: 3, draft: move('tomorrow') }), '블록이 끝나면 결과 한 줄만 남아요.'],
+  ['—', '바꾸기 / 그대로 두기 / 끝난 상태', makeInput(swimRole, swimReason, { step: 3, draft: { action: 'reschedule', decision: 'keep', optionId: null } }), '그대로 두기를 고르면 2·3단계 없이 바로 끝나요(새로 정함).'],
+  ['Change07', '바꾸기 / 1단계 / 긴 값 · 질문 제목', makeInput(longRole, swimReason, null), '긴 값: 질문 제목은 2줄에서 말줄임.'],
+  ['Change08', '바꾸기 / 3단계 / 긴 값 · 확인 문장', makeInput(longRole, swimReason, { step: 2, draft: move('tomorrow') }), '긴 값: 확인 문장은 줄바꿈(말줄임 없음).'],
+  ['Change09', '바꾸기 / 끝난 상태 / 긴 값 · 결과 한 줄', makeInput(longRole, swimReason, { step: 3, draft: move('tomorrow') }), '긴 값: 역할 이름과 결과는 한 줄에서 말줄임.'],
+  ['Change10', '바꾸기 / 2단계 / 선택 후 · 역할 색 A(노랑)', makeInput(swimRole, swimReason, { step: 1, draft: move('tomorrow') }), '역할 색은 선택 카드 모서리 점에만.'],
+  ['Change11', '바꾸기 / 2단계 / 선택 후 · 역할 색 B(보라)', makeInput({ ...bandRole, actions: ['reschedule', 'choose'] }, { action: 'reschedule', reason: '멤버 일정 겹침' }, { step: 1, draft: move('tomorrow') }), '역할 색은 선택 카드 모서리 점에만.'],
+  ['Change12', '바꾸기 / 2단계 / 이어서 하기', makeInput(swimRole, swimReason, { step: 1, draft: move('tomorrow') }), '홈에 갔다 돌아오면 저장된 단계와 선택(resume)으로 다시 그려요.'],
+]
+
+const pickFrames: FrameSpec[] = [
+  ['Pick01', '고르기 / 1단계 / 선택 전', makeInput(bandRole, bandPick, null)],
+  ['Pick02', '고르기 / 1단계 / 선택 후 (B)', makeInput(bandRole, bandPick, { step: 0, draft: pick('b') }), '추천(A)과 달라도 고를 수 있어요.'],
+  ['Pick03', '고르기 / 2단계 / 확인', makeInput(bandRole, bandPick, { step: 1, draft: pick('b') })],
+  ['Pick04', '고르기 / 끝난 상태', makeInput(bandRole, bandPick, { step: 2, draft: pick('b') }), '블록이 끝나면 결과 한 줄만 남아요.'],
+  ['Pick05', '고르기 / 1단계 / 긴 값 · 질문 제목과 장소', makeInput(longRole, { action: 'choose', priority: 'cheap' }, null), '긴 값: 질문 제목 2줄 말줄임, 장소 이름 한 줄 말줄임.'],
+  ['Pick06', '고르기 / 끝난 상태 / 긴 값 · 결과 한 줄', makeInput(longRole, bandPick, { step: 2, draft: pick('a') }), '긴 값: 역할 이름과 결과는 한 줄에서 말줄임.'],
+  ['Pick07', '고르기 / 1단계 / 선택 후 · 역할 색 A(노랑)', makeInput({ ...swimRole, actions: ['choose', 'notify'] }, { action: 'choose', priority: 'roomy' }, { step: 0, draft: pick('c') }), '역할 색은 선택 카드 모서리 점에만.'],
+  ['Pick08', '고르기 / 1단계 / 선택 후 · 역할 색 B(보라)', makeInput(bandRole, bandPick, { step: 0, draft: pick('b') }), '역할 색은 선택 카드 모서리 점에만.'],
+]
 
 export function Ut2BlockGallery() {
   return (
@@ -159,6 +198,24 @@ export function Ut2BlockGallery() {
             <Ut2OptionCard label="구민체육센터 수영장 A 아주 긴 장소 이름" roleId="role-a" isSelected onSelect={noop} />
           </Ut2OptionList>
         </Frame>
+      </div>
+
+      <h2 className={styles.section}>블록 1. 바꾸기 (3단계)</h2>
+      <div className={styles.row}>
+        {changeFrames.map(([file, name, input, memo]) => (
+          <Frame key={file} file={file} name={name} memo={memo}>
+            <LiveBlock block={RescheduleBlock} input={input} />
+          </Frame>
+        ))}
+      </div>
+
+      <h2 className={styles.section}>블록 2. 고르기 (2단계)</h2>
+      <div className={styles.row}>
+        {pickFrames.map(([file, name, input, memo]) => (
+          <Frame key={file} file={file} name={name} memo={memo}>
+            <LiveBlock block={ChooseBlock} input={input} />
+          </Frame>
+        ))}
       </div>
 
       <h2 className={styles.section}>동작 확인</h2>
