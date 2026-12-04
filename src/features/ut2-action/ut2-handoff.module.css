@@ -1,0 +1,48 @@
+/* 애니메이션/아치는 1차 컴포넌트에 맡긴다. 2차의 데이터 표시와 대비만 조정한다. */
+.stage:focus { outline: none; }
+.stage { flex-direction: column; align-items: center; }
+.result {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--padding-400) var(--padding-ios-x);
+}
+.stage section [class*="_laneTitle"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline: var(--gap-100);
+}
+.stage section [class*="_laneTitle"] > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.stage section [class*="_laneLabel"] { color: var(--color-text-secondary); }
+.stage section > button {
+  top: auto;
+  bottom: var(--padding-500);
+  color: var(--color-text-primary);
+  background: var(--color-surface-default);
+  border-radius: var(--radius-control);
+  padding: var(--padding-200) var(--padding-400);
+  min-height: 44px;
+  white-space: nowrap;
+}
+.stage section header { padding-inline: var(--padding-ios-x); }
+.stage section header button { max-width: 100%; overflow: hidden; }
+.home {
+  position: absolute;
+  inset-block-start: 62px;
+  inset-inline-end: var(--padding-ios-x);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-icon-default);
+  background: var(--color-surface-default);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}

@@ -1,0 +1,49 @@
+.notifyContent { display: grid; gap: var(--gap-xs); min-width: 0; }
+.activityLabel {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-body-accent-font);
+  letter-spacing: var(--type-ios-body-accent-tracking);
+  overflow-wrap: anywhere;
+}
+.stack { display: grid; gap: var(--gap-300); }
+.draftHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--gap-100);
+  font: var(--type-ios-body-accent-font);
+}
+.details {
+  display: grid;
+  gap: var(--gap-100);
+  margin: 0;
+  font: var(--type-ios-caption-large-font);
+}
+.details > div, .details dt, .details dd {
+  display: flex;
+  gap: var(--gap-100);
+  align-items: center;
+}
+/* Keep each row the height of a brand chip, even when the chip is absent. */
+.details > div {
+  min-block-size: calc(var(--line-height-150) + 2 * var(--padding-050));
+}
+.details dt { flex: 0 0 auto; color: var(--color-text-secondary); }
+.details dt svg { flex: none; }
+.details dd {
+  min-width: 0;
+  flex-wrap: wrap;
+  margin: 0;
+  color: var(--color-text-primary);
+}
+.detailValue { min-width: 0; overflow-wrap: anywhere; }
+.message {
+  margin: 0;
+  padding: var(--padding-card-sm);
+  border-radius: var(--radius-card-sm);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font: var(--type-ios-body-read-font);
+}
