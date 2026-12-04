@@ -105,12 +105,12 @@ function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
 
 const onboardingBack = { roleA: null, roleB: 'roleA', actions: 'roleB', conditions: 'actions' } as const
 
-export default function Ut2Experience({ devicePreview = false, initialHome = false, initialTaskIntro = false, initialReportGuide = false }: { devicePreview?: boolean; initialHome?: boolean; initialTaskIntro?: boolean; initialReportGuide?: boolean }) {
+export default function Ut2Experience({ devicePreview = false, initialHome = false, initialTaskIntro = false, initialReportGuide = false, initialSurveyGuide = false }: { devicePreview?: boolean; initialHome?: boolean; initialTaskIntro?: boolean; initialReportGuide?: boolean; initialSurveyGuide?: boolean }) {
   useUt2Session()
   const position = getUt2Position()
   const [home, setHome] = useState<'start' | 'resume' | null>(initialTaskIntro ? 'start' : initialHome ? 'resume' : null)
   const [taskIntro, setTaskIntro] = useState(initialTaskIntro)
-  const [reportOpen, setReportOpen] = useState(initialReportGuide)
+  const [reportOpen, setReportOpen] = useState(initialReportGuide || initialSurveyGuide)
   const [reportGuide, setReportGuide] = useState(initialReportGuide)
   const [reportGuideSeen, setReportGuideSeen] = useState(initialReportGuide)
   const openReport = () => {
@@ -196,7 +196,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro || reportGuide}
       onHome={() => setReportOpen(false)} onReport={openReport} /> : undefined}
   >
-    {reportOpen && <ReportPage />}
+    {reportOpen && <ReportPage initialSurveyGuide={initialSurveyGuide} />}
     {reportOpen && <Ut2ReportGuide containerRef={focusTarget} active={reportGuide} onClose={() => setReportGuide(false)} />}
     {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={openReport} />}
     {position.screen === 'action'
