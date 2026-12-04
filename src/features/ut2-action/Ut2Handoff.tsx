@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { RoleTransitionPanel } from '../../components/RoleTransitionPanel'
 import { IconHome } from '../../icons'
 import { UT2_ROLE_COLORS, type Ut2RoleId } from '../../data/ut2Types'
-import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
 import motion from '../role-switch/role-switch-panel.module.css'
 import styles from './ut2-handoff.module.css'
 
@@ -14,8 +13,8 @@ const holdAfterMotionMs = 2000
 const cellFrom = 0.34
 const cellTo = 0.68
 
-export function Ut2Handoff({ from, to, result, onContinue, onKeep, onHome }: {
-  from: HandoffSide; to: HandoffSide; result?: string; onContinue: () => void; onKeep: () => void; onHome: () => void
+export function Ut2Handoff({ from, to, onContinue, onKeep, onHome }: {
+  from: HandoffSide; to: HandoffSide; onContinue: () => void; onKeep: () => void; onHome: () => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
   const settled = useRef(false)
@@ -92,9 +91,6 @@ export function Ut2Handoff({ from, to, result, onContinue, onKeep, onHome }: {
       style={{ '--handoff-from': UT2_ROLE_COLORS[from.roleId].soft, '--handoff-to': UT2_ROLE_COLORS[to.roleId].soft } as CSSProperties}
       showTrack
     />
-    {result && <div className={styles.result}>
-      <Ut2ResultLine roleId={from.roleId} roleName={from.roleName} summary={result} />
-    </div>}
     <button type="button" className={styles.home} aria-label="홈" onClick={() => stop(onHome)}><IconHome size={24} /></button>
   </div>
 }
