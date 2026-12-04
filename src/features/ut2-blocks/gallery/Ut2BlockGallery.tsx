@@ -2,7 +2,7 @@
 // 시트: 액션 블록 컴포넌트 시트(Claude Design). 프레임마다 아래 회색 글씨는 시트 메모와 같은 '틀 하단 버튼' 값이다.
 
 import { useState, type ReactNode } from 'react'
-import type { Ut2RoleId } from '../../../data/ut2Types'
+import type { Ut2RescheduleOptionId, Ut2RoleId } from '../../../data/ut2Types'
 import {
   Ut2BlockLayout,
   Ut2Chip,
@@ -81,7 +81,7 @@ function CheckDemo({ roleId }: { roleId: Ut2RoleId }) {
 
 const swimReason = { action: 'reschedule', reason: '정기 휴관' } as const
 const bandPick = { action: 'choose', priority: 'near' } as const
-const move = (optionId: 'later' | 'tomorrow' | 'saturday' | null) =>
+const move = (optionId: Ut2RescheduleOptionId | null) =>
   ({ action: 'reschedule', decision: 'move', optionId }) as const
 const pick = (optionId: 'a' | 'b' | 'c' | null) => ({ action: 'choose', optionId }) as const
 

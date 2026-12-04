@@ -157,8 +157,11 @@ export type Ut2CarryOver =
       placeName: string
     }
 
-/** 바꾸기 대안. later 오늘 늦게(원래 시각 + 3시간) · tomorrow 내일 같은 시각 · saturday 이번 토요일 10:00 */
-export type Ut2RescheduleOptionId = 'later' | 'tomorrow' | 'saturday'
+/**
+ * 바꾸기 대안. later 오늘 늦게(원래 시각 + 3시간) · dayAfter 모레 같은 시각 · tomorrow 내일 같은 시각 · saturday 이번 토요일 10:00.
+ * 휴관·휴무·통제처럼 그날 하루 못 가는 이유면 later 대신 dayAfter를 보여준다.
+ */
+export type Ut2RescheduleOptionId = 'later' | 'dayAfter' | 'tomorrow' | 'saturday'
 
 /** 고르기 후보. 화면에는 "{장소 단어} A·B·C" */
 export type Ut2PlaceOptionId = 'a' | 'b' | 'c'

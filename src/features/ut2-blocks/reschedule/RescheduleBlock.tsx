@@ -25,7 +25,7 @@ export function RescheduleBlock({ input, onFooterChange }: Ut2BlockProps) {
   const step = progress.step
   const reason = card.condition.action === 'reschedule' ? card.condition.reason : ''
   const fromTime = getUt2TimeOfRole(role)
-  const choices = useMemo(() => getUt2RescheduleChoices(role), [role])
+  const choices = useMemo(() => getUt2RescheduleChoices(role, reason), [role, reason])
   const chosen = choices.find((choice) => choice.id === draft.optionId) ?? null
 
   const summary =

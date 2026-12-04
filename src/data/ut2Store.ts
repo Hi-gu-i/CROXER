@@ -495,15 +495,26 @@ export interface Ut2RescheduleChoice {
   toLabel: string
 }
 
-/** 바꾸기 2단계 대안 세 개. 오늘 늦게는 원래 시각에서 3시간 뒤(23시를 넘지 않음) */
-export function getUt2RescheduleChoices(role: Pick<Ut2RoleDraft, 'timeSlot'>): Ut2RescheduleChoice[] {
+/** 그날 하루 장소를 못 쓰는 이유. 이때는 "오늘 늦게"가 말이 안 된다. 예: 정기 휴관, 스튜디오 휴무, 탐방로 통제 */
+const CLOSED_DAY_WORDS = /휴관|휴무|휴장|휴강|휴업|통제|폐쇄|공사/
+
+export function isUt2ClosedDayReason(reason: string): boolean {
+  return CLOSED_DAY_WORDS.test(reason)
+}
+
+/**
+ * 바꾸기 2단계 대안 세 개. 오늘 늦게는 원래 시각에서 3시간 뒤(23시를 넘지 않음).
+ * 이유가 휴관·휴무·통제처럼 그날 하루 못 가는 것이면 오늘 늦게를 빼고 내일·모레·토요일 순서로 준다.
+ */
+export function getUt2RescheduleChoices(role: Pick<Ut2RoleDraft, 'timeSlot'>, reason = ''): Ut2RescheduleChoice[] {
   const time = getUt2TimeOfRole(role)
+  const tomorrow: Ut2RescheduleChoice = { id: 'tomorrow', label: `내일 같은 시각 ${time}`, toLabel: `내일 ${time}` }
+  const saturday: Ut2RescheduleChoice = { id: 'saturday', label: '이번 토요일 10:00', toLabel: '이번 토요일 10:00' }
+  if (isUt2ClosedDayReason(reason)) {
+    return [tomorrow, { id: 'dayAfter', label: `모레 같은 시각 ${time}`, toLabel: `모레 ${time}` }, saturday]
+  }
   const later = addHours(time, 3)
-  return [
-    { id: 'later', label: `오늘 늦게 ${later}`, toLabel: `오늘 ${later}` },
-    { id: 'tomorrow', label: `내일 같은 시각 ${time}`, toLabel: `내일 ${time}` },
-    { id: 'saturday', label: '이번 토요일 10:00', toLabel: '이번 토요일 10:00' },
-  ]
+  return [{ id: 'later', label: `오늘 늦게 ${later}`, toLabel: `오늘 ${later}` }, tomorrow, saturday]
 }
 
 export interface Ut2PlaceChoice {
