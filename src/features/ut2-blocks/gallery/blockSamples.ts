@@ -12,7 +12,7 @@ export const swimRole: Ut2RoleProfile = {
   name: '수영',
   kind: 'exercise',
   activityName: '아침 수영 강습',
-  timeSlot: 'morning',
+  time: '07:00',
   companionName: null,
   actions: ['reschedule', 'notify'],
 }
@@ -22,7 +22,7 @@ export const bandRole: Ut2RoleProfile = {
   name: '밴드',
   kind: 'hobby',
   activityName: '주말 합주',
-  timeSlot: 'evening',
+  time: '21:00',
   companionName: '지수',
   actions: ['choose', 'checklist'],
 }
@@ -32,7 +32,7 @@ export const longRole: Ut2RoleProfile = {
   name: '주말아침동네러닝',
   kind: 'exercise',
   activityName: '토요일 아침 한강 러닝 모임 준비',
-  timeSlot: 'morning',
+  time: '06:30',
   companionName: null,
   actions: ['reschedule', 'choose'],
 }

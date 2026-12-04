@@ -8,7 +8,6 @@
 import { UT2_KIND_DEFAULTS, UT2_ROLE_DICTIONARY, type Ut2KindDefaults } from './ut2RoleDictionary'
 import {
   UT2_ROLE_IDS,
-  UT2_TIME_SLOTS,
   type Ut2ChoosePriority,
   type Ut2PlaceOptionId,
   type Ut2RescheduleOptionId,
@@ -40,7 +39,7 @@ import { startUt2Analytics } from './ut2Analytics'
 
 export const UT2_STORAGE_KEY = 'croxer-ut2-session'
 /** 저장 형식이 바뀌면 올린다. 다른 값으로 저장된 세션은 버리고 처음부터 시작한다 */
-const UT2_SESSION_VERSION = 'ut2-v2'
+const UT2_SESSION_VERSION = 'ut2-v3'
 
 // ── 세션 읽기·쓰기 ───────────────────────────────────
 function createInitialSession(): Ut2Session {
@@ -481,14 +480,17 @@ export function getUt2RoleTime(roleId: Ut2RoleId): string | null {
 // ── 블록 선택지 (바꾸기·고르기) ─────────────────────────
 // 세션을 읽지 않고 역할 값만으로 계산한다. 블록과 갤러리가 같은 값을 쓴다.
 
-/** 역할의 활동 시각. 예: 07:00 */
-export function getUt2TimeOfRole(role: Pick<Ut2RoleDraft, 'timeSlot'>): string {
-  return UT2_TIME_SLOTS.find((slot) => slot.id === role.timeSlot)?.time ?? ''
+/** 역할의 활동 시각. 저장된 'HH:MM'을 그대로 돌려준다. 예: 06:30 */
+export function getUt2TimeOfRole(role: Pick<Ut2RoleDraft, 'time'>): string {
+  return role.time
 }
 
-function addHours(time: string, hours: number): string {
+/** 'HH:MM'에 시간을 더한다. 자정을 넘으면 null(오늘 안에 없는 시각) */
+function addHoursToday(time: string, hours: number): string | null {
   const [hour, minute] = time.split(':').map(Number)
-  return `${String(Math.min(hour + hours, 23)).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+  const total = hour * 60 + minute + hours * 60
+  if (!Number.isFinite(total) || total >= 24 * 60) return null
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
 export interface Ut2RescheduleChoice {
@@ -506,18 +508,22 @@ export function isUt2ClosedDayReason(reason: string): boolean {
   return CLOSED_DAY_WORDS.test(reason)
 }
 
+/** 오늘 늦게는 원래 시각에서 이만큼 뒤 */
+const LATER_HOURS = 3
+
 /**
- * 바꾸기 2단계 대안 세 개. 오늘 늦게는 원래 시각에서 3시간 뒤(23시를 넘지 않음).
- * 이유가 휴관·휴무·통제처럼 그날 하루 못 가는 것이면 오늘 늦게를 빼고 내일·모레·토요일 순서로 준다.
+ * 바꾸기 2단계 대안 세 개. 오늘 늦게는 원래 시각에서 3시간 뒤.
+ * 이유가 휴관·휴무·통제처럼 그날 하루 못 가는 것이거나, 3시간 뒤가 자정을 넘으면(원래 시각 21:00 이후)
+ * 오늘 늦게를 빼고 내일·모레·토요일 순서로 준다. 예: 20:30 → 오늘 늦게 23:30, 21:00 → 내일·모레·토요일
  */
-export function getUt2RescheduleChoices(role: Pick<Ut2RoleDraft, 'timeSlot'>, reason = ''): Ut2RescheduleChoice[] {
+export function getUt2RescheduleChoices(role: Pick<Ut2RoleDraft, 'time'>, reason = ''): Ut2RescheduleChoice[] {
   const time = getUt2TimeOfRole(role)
   const tomorrow: Ut2RescheduleChoice = { id: 'tomorrow', label: `내일 같은 시각 ${time}`, toLabel: `내일 ${time}` }
   const saturday: Ut2RescheduleChoice = { id: 'saturday', label: '이번 토요일 10:00', toLabel: '이번 토요일 10:00' }
-  if (isUt2ClosedDayReason(reason)) {
+  const later = addHoursToday(time, LATER_HOURS)
+  if (isUt2ClosedDayReason(reason) || later === null) {
     return [tomorrow, { id: 'dayAfter', label: `모레 같은 시각 ${time}`, toLabel: `모레 ${time}` }, saturday]
   }
-  const later = addHours(time, 3)
   return [{ id: 'later', label: `오늘 늦게 ${later}`, toLabel: `오늘 ${later}` }, tomorrow, saturday]
 }
 
