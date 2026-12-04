@@ -11,16 +11,16 @@ type Pick = 'A' | 'B'
 
 interface Ut2SurveyProps {
   ctx: ReportContext
-  /** 설문을 마치고 리포트로 돌아갈 때 */
-  onClose: () => void
 }
 
 /**
  * 리포트를 다 본 뒤 여는 마무리 설문. 시작 설정처럼 한 화면에 한 단계씩 넘어간다.
+ * 설문이 열려 있는 동안은 하단 탭을 숨기고, 그 자리에 '다음' 버튼을 둔다(ut2-survey.module.css의 data-ut2-survey 규칙).
+ * 마친 화면이 UT의 끝이라 돌아가는 버튼을 두지 않는다.
  * 단계마다 A·B 카드 중 하나만 고르고, '다음'을 누르면 고른 값을 Clarity 태그로 남긴다(기록이 꺼져 있으면 남기지 않음).
  * 고른 값은 화면 안에서만 들고 있고 브라우저 저장소에는 쓰지 않는다.
  */
-export function Ut2Survey({ ctx, onClose }: Ut2SurveyProps) {
+export function Ut2Survey({ ctx }: Ut2SurveyProps) {
   const steps = useMemo(() => buildSurveySteps(ctx), [ctx])
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, Pick>>({})
@@ -53,18 +53,13 @@ export function Ut2Survey({ ctx, onClose }: Ut2SurveyProps) {
 
   if (done) {
     return (
-      <section className={styles.survey} aria-labelledby="survey-done-title">
+      <section className={styles.survey} data-ut2-survey aria-labelledby="survey-done-title">
         <div ref={topRef} />
         <div className={styles.doneCard}>
           <h1 id="survey-done-title" className={styles.title}>
             설문을 마쳤어요
           </h1>
           <p className={styles.description}>참여해 주셔서 고마워요. 고른 답은 더 쉬운 화면을 만드는 데 쓸게요.</p>
-        </div>
-        <div className={styles.footer}>
-          <Button fullWidth onClick={onClose}>
-            리포트로 돌아가기
-          </Button>
         </div>
       </section>
     )
@@ -73,7 +68,7 @@ export function Ut2Survey({ ctx, onClose }: Ut2SurveyProps) {
   if (!step) return null
 
   return (
-    <section className={styles.survey} aria-labelledby="survey-title">
+    <section className={styles.survey} data-ut2-survey aria-labelledby="survey-title">
       <div ref={topRef} />
       <Steps label="마무리 설문" value={index + 1} total={steps.length} />
       <header className={styles.intro}>

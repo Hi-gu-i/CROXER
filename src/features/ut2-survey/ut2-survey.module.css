@@ -116,17 +116,24 @@
   pointer-events: none;
 }
 
-/* 하단 버튼: 스크롤해도 하단 탭 바로 위에 붙어 있게 한다.
-   화면 맨 아래까지 바탕색으로 덮어서, 버튼과 하단 탭 사이로 카드가 비쳐 보이지 않게 한다(하단 탭은 그 위에 뜬다) */
+/* 하단 버튼: 시작 설정의 하단 버튼처럼 화면 맨 아래에 붙인다. 위 24px·옆과 아래 16px(셸 footer와 같은 값) */
 .footer {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  margin-top: auto;
-  margin-bottom: calc(-1 * (var(--tab-bar-bottom) + var(--tab-item-height) + var(--gap-xs) * 2 + var(--gap-md)));
-  padding-top: var(--padding-200);
-  padding-bottom: calc(var(--tab-bar-bottom) + var(--tab-item-height) + var(--gap-xs) * 2 + var(--gap-sm));
-  background: linear-gradient(to bottom, transparent, var(--color-bg-subtle) var(--padding-200));
+  margin: auto calc(-1 * var(--padding-ios-x)) 0;
+  padding: var(--padding-300) var(--padding-ios-x) var(--padding-ios-x);
+  background: var(--color-bg-subtle);
+}
+
+/* 설문이 열려 있는 동안 하단 탭을 숨기고, 탭 자리만큼 비워 두던 아래 여백을 없앤다.
+   하단 탭(Ut2TabBar)·화면 틀은 민선 담당 파일이라 고치지 않고, 설문이 화면에 있을 때만 이 규칙이 걸린다 */
+:global([data-ut2-frame]:has([data-ut2-survey]) nav[aria-label='하단 탭']) {
+  display: none;
+}
+
+:global([data-ut2-frame]:has([data-ut2-survey]) main) {
+  padding-bottom: 0;
 }
 
 .doneCard {

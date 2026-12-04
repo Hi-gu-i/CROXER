@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { ReportContext } from './reportContext'
 import { pickVariant } from './reportContext'
 import type { ReportSlot } from './reportSlotTypes'
@@ -13,13 +12,16 @@ type Props = {
   shown: boolean
   /** true면 A·B를 함께 보여준다(팀 비교용). false면 참가자에게 정해진 한쪽만 */
   showBoth: boolean
+  /** 이 자리 질문에 고른 답. 탭을 옮겨도 남도록 리포트 화면이 들고 있다 */
+  answer: string | null
+  onAnswer: (answer: string) => void
 }
 
 /**
  * 리포트 자리 하나: 번호 → 같은 내용 한 줄 → 그래프(A 또는 B) → 질문.
  * A·B는 참가자마다 고정된 무작위로 고른다(reportContext.pickVariant).
  */
-export function ReportSlotCard({ slot, ctx, review, shown, showBoth }: Props) {
+export function ReportSlotCard({ slot, ctx, review, shown, showBoth, answer, onAnswer }: Props) {
   const assigned = pickVariant(ctx.seed, slot.id)
   const variants = showBoth ? (['A', 'B'] as const) : [assigned]
   const titleId = `report-slot-${slot.id}`
@@ -54,14 +56,13 @@ export function ReportSlotCard({ slot, ctx, review, shown, showBoth }: Props) {
         )
       })}
 
-      <ReportQuestion slot={slot} ctx={ctx} review={review} />
+      <ReportQuestion slot={slot} ctx={ctx} review={review} answer={answer} onAnswer={onAnswer} />
     </article>
   )
 }
 
-/** 그래프 아래 질문. A·B가 같은 질문을 쓴다. 고른 답은 아직 저장하지 않는다 */
-function ReportQuestion({ slot, ctx, review }: { slot: ReportSlot; ctx: ReportContext; review: boolean }) {
-  const [answer, setAnswer] = useState<string | null>(null)
+/** 그래프 아래 질문. A·B가 같은 질문을 쓴다. 고른 답은 리포트 화면이 들고 있고(마무리 설문 입구가 씀) 브라우저 저장소에는 쓰지 않는다 */
+function ReportQuestion({ slot, ctx, review, answer, onAnswer }: { slot: ReportSlot; ctx: ReportContext; review: boolean; answer: string | null; onAnswer: (answer: string) => void }) {
   const questionId = `report-question-${slot.id}`
 
   return (
@@ -76,7 +77,7 @@ function ReportQuestion({ slot, ctx, review }: { slot: ReportSlot; ctx: ReportCo
             type="button"
             className={styles.questionChoice}
             aria-pressed={answer === choice}
-            onClick={() => setAnswer(choice)}
+            onClick={() => onAnswer(choice)}
           >
             {choice}
           </button>
