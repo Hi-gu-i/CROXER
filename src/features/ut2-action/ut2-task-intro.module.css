@@ -35,10 +35,8 @@
 
 .message h1 {
   margin: 0;
-  font-size: clamp(20px, 6.1vw, 24px);
-  font-weight: var(--font-weight-semibold);
-  line-height: 40px;
-  letter-spacing: -0.24px;
+  font: var(--type-ios-title-small-font);
+  letter-spacing: var(--type-ios-title-small-tracking);
   word-break: keep-all;
 }
 
