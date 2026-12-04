@@ -15,15 +15,20 @@ const periods: { id: ReportKind; label: string; summary: string }[] = [
 
 const SLOTS = { day: DAY_SLOTS, week: WEEK_SLOTS, role: ROLE_SLOTS }
 
+/** 주소에 review=1이 있으면 팀 검토 화면: 번호·A/B 표시·비교 버튼을 보여준다. 참가자에게는 숨긴다 */
+const isReview = () => new URLSearchParams(window.location.search).get('review') === '1'
+
 /**
  * 리포트(PRD F-11). docs/report-plan.md 2.0 기준.
  * 일간 = 처리, 주간 = 해석, 역할 = 역할별 패턴. 자리마다 A·B 그래프 중 하나를
  * 참가자별로 고정된 무작위로 보여주고, 그래프 아래에 같은 질문을 둔다.
  * 역할 이름은 2차 체험에서 만든 역할을 읽고, 패턴 숫자는 가상 데이터를 쓴다.
+ * 참가자에게는 번호와 A/B 표시가 보이지 않는다. 팀 검토는 주소에 `review=1`을 붙인다.
  */
 export function ReportPage() {
   const ctx = useReportContext()
   const [period, setPeriod] = useState<ReportKind>('day')
+  const [review] = useState(isReview)
   const [showBoth, setShowBoth] = useState(false)
   const current = periods.find((item) => item.id === period) ?? periods[0]
 
@@ -33,9 +38,11 @@ export function ReportPage() {
         <h1 id="report-title" className={styles.title}>
           리포트
         </h1>
-        <button type="button" className={styles.compareToggle} aria-pressed={showBoth} onClick={() => setShowBoth((value) => !value)}>
-          A·B 함께 보기
-        </button>
+        {review && (
+          <button type="button" className={styles.compareToggle} aria-pressed={showBoth} onClick={() => setShowBoth((value) => !value)}>
+            A·B 함께 보기
+          </button>
+        )}
       </header>
 
       <div className={styles.periodTabs} role="tablist" aria-label="리포트 종류">
@@ -65,7 +72,7 @@ export function ReportPage() {
           </ul>
         )}
         {SLOTS[period].map((slot) => (
-          <ReportSlotCard key={slot.id} slot={slot} ctx={ctx} showBoth={showBoth} />
+          <ReportSlotCard key={slot.id} slot={slot} ctx={ctx} review={review} showBoth={review && showBoth} />
         ))}
       </div>
     </section>
