@@ -18,13 +18,14 @@ export const UT2_ROLE_COLORS: Record<Ut2RoleId, { strong: string; soft: string }
 }
 
 /** 역할 종류. 역할 사전에 없는 이름일 때 종류 기본값을 고르는 데 쓴다 */
-export type Ut2RoleKind = 'exercise' | 'hobby' | 'study' | 'work'
+export type Ut2RoleKind = 'exercise' | 'hobby' | 'study' | 'work' | 'care'
 
 export const UT2_ROLE_KINDS: readonly { id: Ut2RoleKind; label: string }[] = [
   { id: 'exercise', label: '운동' },
   { id: 'hobby', label: '취미·창작' },
   { id: 'study', label: '공부' },
   { id: 'work', label: '일·모임' },
+  { id: 'care', label: '생활·돌봄' },
 ]
 
 /** 역할의 활동 시각. 셋 중 하나를 고른다. 두 역할이 같아도 된다 */
