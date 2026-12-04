@@ -6,4 +6,4 @@ import Ut2Experience from '../Ut2Experience'
 
 seedUt2Preview('basic')
 confirmUt2Order()
-createRoot(document.getElementById('root')!).render(<Ut2Experience devicePreview initialHome initialTaskIntro />)
+createRoot(document.getElementById('root')!).render(<Ut2Experience initialHome initialTaskIntro />)

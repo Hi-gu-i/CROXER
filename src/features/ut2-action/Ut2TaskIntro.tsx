@@ -6,7 +6,10 @@ export function Ut2TaskIntro({ onClose }: { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
+    return () => { document.body.style.overflow = previousOverflow }
   }, [])
 
   return <>

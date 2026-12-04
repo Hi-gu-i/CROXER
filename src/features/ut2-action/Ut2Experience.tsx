@@ -173,7 +173,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     devicePreview={devicePreview}
     mainRef={focusTarget}
     mainClassName={reportOpen ? `${appStyles.screen} ${appStyles.screenWithTabBar}`
-      : showHome ? `${homeStyles.scroll} ${appStyles.screenWithTabBar}`
+      : showHome ? `${homeStyles.scroll} ${taskIntro ? homeStyles.guideLocked : ''} ${appStyles.screenWithTabBar}`
         : isAction || isSchedule || showTransition ? styles.actionViewport : styles.page}
     homeStyle={showHome ? homeStyles.frame : undefined}
     header={reportOpen ? {

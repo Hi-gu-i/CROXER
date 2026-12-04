@@ -7,7 +7,7 @@
   pointer-events: none;
 }
 
-.content { color: var(--color-text-inverse); padding-bottom: var(--padding-400); }
+.content { color: var(--color-text-inverse); padding-top: var(--padding-500); padding-bottom: var(--padding-400); }
 
 .close {
   position: absolute;
