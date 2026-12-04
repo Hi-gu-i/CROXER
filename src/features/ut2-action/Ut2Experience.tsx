@@ -175,7 +175,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
         : isAction || isSchedule || showTransition ? styles.actionViewport : styles.page}
     homeStyle={showHome ? homeStyles.frame : undefined}
     header={reportOpen ? {
-      roleLabel: 'CROXER', roleTone: 'neutral', backLabel: '홈으로', onBackClick: () => setReportOpen(false),
+      roleLabel: '리포트', roleTone: 'neutral',
     } : showHome ? undefined : {
       roleLabel: header, roleTone: tone, onBackClick: back,
       onHomeClick: canGoHome ? () => setHome('resume') : undefined,
