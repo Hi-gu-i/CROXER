@@ -42,7 +42,7 @@ function ActiveBlock({ cardId, paused }: { cardId: Ut2CardId; paused: boolean })
   return <section className={styles.actionShell} hidden={paused} aria-label="현재 액션">
     <div className={styles.actionScroll}>
       <div className={styles.actionBody}>
-        {input.card.action !== 'notify' && <div className={styles.actionContext}>
+        <div className={styles.actionContext}>
           <p className={styles.actionProgress}>오늘의 액션 {input.card.position}/{getUt2Progress().total}</p>
           <div className={styles.actionLabel}>
             <ActionIcon action={input.card.action} size={20} />
@@ -51,7 +51,7 @@ function ActiveBlock({ cardId, paused }: { cardId: Ut2CardId; paused: boolean })
             <span>{labelFor(input.card.action)}</span>
           </div>
           {latestContext.length > 0 && <p className={styles.actionContextLine}>{latestContext.join(' · ')}</p>}
-        </div>}
+        </div>
         <Block input={input} onFooterChange={setFooter} />
       </div>
     </div>

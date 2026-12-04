@@ -59,7 +59,6 @@ export function Ut2Notify({ input, onFooterChange }: Ut2BlockProps) {
 
   return (
     <div className={styles.notifyContent}>
-      <p className={styles.activityLabel} data-ut2-notify-activity>{activity}</p>
       <Ut2BlockLayout stepCount={1} step={0} title="이렇게 알리면 어떨까요?">
         <div className={styles.stack}>
           <NotifyDraftCard recipient={recipient} time={time} previousTime={changed?.fromTime} place={place} message={message}
