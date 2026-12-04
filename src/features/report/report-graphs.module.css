@@ -1,0 +1,189 @@
+/* 리포트 그래프 (A/B 컴포넌트). 색은 chartTheme.ts의 디자인 토큰 */
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: inherit;
+}
+
+/* R-00.1-A 역할 요약 카드 */
+.roleCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-100);
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-100);
+  padding: var(--padding-200);
+  border: 1.5px solid;
+  border-radius: var(--radius-150);
+  background: var(--color-surface-default);
+}
+
+.roleCardHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-100);
+}
+
+.roleDot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.roleCardName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: var(--type-ios-body-strong-font);
+  color: var(--color-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stageBadge {
+  flex: none;
+  padding: 2px var(--padding-150);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+}
+
+.stageBadge[data-stage='제안'] {
+  border: 1px dashed var(--color-blue-300);
+  background: var(--color-surface-default);
+  color: var(--color-text-brand);
+}
+
+.stageBadge[data-stage='위임 후보'] {
+  background: var(--color-blue-500);
+  color: var(--color-text-inverse);
+}
+
+.roleStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-100);
+  margin: 0;
+}
+
+.roleStats dt {
+  font: var(--type-ios-caption-large-font);
+  color: var(--color-text-tertiary);
+}
+
+.roleStats dd {
+  margin: 0;
+  font: var(--type-ios-title-small-font);
+  color: var(--color-text-primary);
+}
+
+.roleNote {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--gap-xs);
+  margin: 0;
+  font: var(--type-ios-caption-large-font);
+  color: var(--color-text-secondary);
+}
+
+.roleStyle {
+  color: var(--color-text-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* R-09-B 역할별 수용 방식 원 */
+.acceptGrid {
+  display: grid;
+  gap: var(--gap-100);
+}
+
+.acceptColumn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-100);
+  min-width: 0;
+}
+
+.acceptChip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px var(--padding-150);
+  border-radius: var(--radius-control);
+  font: var(--type-ios-caption-large-font);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acceptRing {
+  width: 100%;
+  max-width: 96px;
+}
+
+.acceptMain {
+  margin: 0;
+  font: var(--type-ios-caption-large-font);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-brand);
+  text-align: center;
+}
+
+.acceptList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-050);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acceptList li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--padding-100);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-100);
+  background: var(--color-surface-default);
+}
+
+.acceptList li[data-main='true'] {
+  border: 2px solid var(--color-blue-500);
+}
+
+.acceptKind {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-050);
+  font: var(--type-ios-caption-large-font);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.acceptKind i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.acceptKind b {
+  margin-left: auto;
+}
+
+.acceptExample {
+  font: var(--type-ios-caption-medium-font);
+  color: var(--color-text-secondary);
+  word-break: keep-all;
+}
