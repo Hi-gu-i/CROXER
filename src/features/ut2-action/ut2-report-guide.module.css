@@ -1,0 +1,14 @@
+.spotlight {
+  position: relative;
+  z-index: 13;
+}
+.message {
+  position: absolute;
+  left: var(--padding-ios-x);
+  right: var(--padding-ios-x);
+  color: var(--color-text-inverse);
+}
+
+.backdrop {
+  backdrop-filter: blur(6px);
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Ut2SurveyGuide } from '../ut2-action/Ut2SurveyGuide'
 import { tagUt2Analytics } from '../../data/ut2Analytics'
 import { SurveyEntry, Ut2Survey } from '../ut2-survey'
 import { DAY_SLOTS } from './daySlots'
@@ -30,7 +31,7 @@ const isReview = () => new URLSearchParams(window.location.search).get('review')
  * 팀 검토는 주소에 `review=1`을 붙인다. 모든 자리가 보이고, 참가자에게 보이는 자리에 표시가 붙는다.
  * 참가자 화면 맨 아래에는 마무리 설문 입구(ut2-survey)가 있고, 일간·주간·역할에서 보인 질문에 모두 답하면 시작 버튼이 생긴다.
  */
-export function ReportPage() {
+export function ReportPage({ initialSurveyGuide = false }: { initialSurveyGuide?: boolean } = {}) {
   const ctx = useReportContext()
   const [period, setPeriod] = useState<ReportKind>('day')
   const [review] = useState(isReview)
@@ -38,6 +39,7 @@ export function ReportPage() {
   // 자리마다 고른 답. 탭을 옮겨도 남고, 보인 자리 질문에 모두 답하면 맨 아래 설문 입구에 시작 버튼이 생긴다
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [surveyOpen, setSurveyOpen] = useState(false)
+  const [surveyGuide, setSurveyGuide] = useState(initialSurveyGuide)
   const current = periods.find((item) => item.id === period) ?? periods[0]
   const shown = pickSlots(ctx, period, SLOTS[period])
   const slots = review ? SLOTS[period] : shown
@@ -110,7 +112,8 @@ export function ReportPage() {
         ))}
       </div>
 
-      {!review && <SurveyEntry ctx={ctx} answers={answers} onStart={() => setSurveyOpen(true)} />}
+      {!review && <SurveyEntry ctx={ctx} answers={answers} onStart={() => setSurveyGuide(true)} />}
+      {surveyGuide && <Ut2SurveyGuide onClose={() => { setSurveyGuide(false); setSurveyOpen(true) }} />}
     </section>
   )
 }

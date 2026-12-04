@@ -1,24 +1,25 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '../../components'
 import { getUt2BlockInput, getUt2Position, getUt2Progress, getUt2Result, saveUt2Position } from '../../data/ut2Store'
 import { UT2_ACTIONS, type Ut2CardId } from '../../data/ut2Types'
 import { useUt2Session } from '../../data/useUt2Session'
 import { Ut2Home } from '../home/Ut2Home'
 import { ReportPage } from '../report'
-import homeStyles from '../home/ut2-home.module.css'
-import appStyles from '../../app.module.css'
 import { Ut2Onboarding } from '../ut2-onboarding/Ut2Onboarding'
-import { Ut2Notify } from '../ut2-blocks/notify/Ut2Notify'
-import { Ut2Checklist } from '../ut2-blocks/checklist/Ut2Checklist'
-import { Ut2SchedulePage } from '../ut2-schedule/Ut2SchedulePage'
-import { RescheduleBlock } from '../ut2-blocks/reschedule/RescheduleBlock'
 import { ChooseBlock } from '../ut2-blocks/choose/ChooseBlock'
+import { Ut2Checklist } from '../ut2-blocks/checklist/Ut2Checklist'
+import { Ut2Notify } from '../ut2-blocks/notify/Ut2Notify'
+import { RescheduleBlock } from '../ut2-blocks/reschedule/RescheduleBlock'
+import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
 import type { Ut2BlockFooter } from '../ut2-blocks/shared/blockContract'
-import { Button } from '../../components'
+import { Ut2SchedulePage } from '../ut2-schedule/Ut2SchedulePage'
 import { ActionIcon } from './Ut2Design'
 import { Ut2Handoff } from './Ut2Handoff'
-import { Ut2TabBar } from './Ut2TabBar'
-import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
+import { Ut2ReportGuide } from './Ut2ReportGuide'
 import { Ut2FixedFooter, Ut2ScheduleShell, Ut2ScreenShell } from './Ut2ScreenShell'
+import { Ut2TabBar } from './Ut2TabBar'
+import appStyles from '../../app.module.css'
+import homeStyles from '../home/ut2-home.module.css'
 import styles from './ut2.module.css'
 
 const labelFor = (action: string) => UT2_ACTIONS.find(item => item.id === action)?.label
@@ -103,21 +104,31 @@ function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
 
 const onboardingBack = { roleA: null, roleB: 'roleA', actions: 'roleB', conditions: 'actions' } as const
 
-export default function Ut2Experience({ devicePreview = false, initialHome = false }: { devicePreview?: boolean; initialHome?: boolean }) {
+export default function Ut2Experience({ devicePreview = false, initialHome = false, initialTaskIntro = false, initialReportGuide = false, initialSurveyGuide = false }: { devicePreview?: boolean; initialHome?: boolean; initialTaskIntro?: boolean; initialReportGuide?: boolean; initialSurveyGuide?: boolean }) {
   useUt2Session()
   const position = getUt2Position()
-  const [home, setHome] = useState<'start' | 'resume' | null>(initialHome ? 'resume' : null)
-  const [reportOpen, setReportOpen] = useState(false)
+  const [home, setHome] = useState<'start' | 'resume' | null>(initialTaskIntro ? 'start' : initialHome ? 'resume' : null)
+  const [taskIntro, setTaskIntro] = useState(initialTaskIntro)
+  const [reportOpen, setReportOpen] = useState(initialReportGuide || initialSurveyGuide)
+  const [reportGuide, setReportGuide] = useState(initialReportGuide)
+  const closeReportGuide = useCallback(() => setReportGuide(false), [])
+  const [reportGuideSeen, setReportGuideSeen] = useState(initialReportGuide)
+  const openReport = () => {
+    if (!reportGuideSeen && getUt2Progress().doneCount === 4) {
+      setReportGuide(true); setReportGuideSeen(true)
+    }
+    setReportOpen(true)
+  }
   const [keptCardId, setKeptCardId] = useState<Ut2CardId | null>(null)
   const focusTarget = useRef<HTMLElement>(null)
   const showHome = !reportOpen && (home !== null || position.screen === 'finished')
   const showTransition = !reportOpen && !showHome && position.screen === 'transition' && position.finishedCardId !== keptCardId
   const canGoHome = !showHome
   useEffect(() => {
-    if (showTransition) return
+    if (showTransition || taskIntro || reportGuide) return
     focusTarget.current?.focus({ preventScroll: true })
     if (focusTarget.current) focusTarget.current.scrollTop = 0
-  }, [position, showHome, showTransition, reportOpen])
+  }, [position, showHome, showTransition, reportOpen, taskIntro, reportGuide])
   let content: ReactNode = null
   let header = 'CROXER'
   let back: (() => void) | undefined
@@ -133,7 +144,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     case 'schedule':
       back = () => saveUt2Position({ screen: 'onboarding', step: 'conditions' })
       header = '오늘의 일정'
-      content = <Ut2SchedulePage onStart={() => setHome('start')} />
+      content = <Ut2SchedulePage onStart={() => { setHome('start'); setTaskIntro(true) }} />
       break
     case 'action': {
       const input = getUt2BlockInput(position.cardId)
@@ -170,8 +181,8 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
   return <Ut2ScreenShell
     devicePreview={devicePreview}
     mainRef={focusTarget}
-    mainClassName={reportOpen ? `${appStyles.screen} ${appStyles.screenWithTabBar}`
-      : showHome ? `${homeStyles.scroll} ${appStyles.screenWithTabBar}`
+    mainClassName={reportOpen ? `${appStyles.screen} ${reportGuide ? homeStyles.guideLocked : ''} ${appStyles.screenWithTabBar}`
+      : showHome ? `${homeStyles.scroll} ${taskIntro ? homeStyles.guideLocked : ''} ${appStyles.screenWithTabBar}`
         : isAction || isSchedule || showTransition ? styles.actionViewport : styles.page}
     homeStyle={showHome ? homeStyles.frame : undefined}
     header={reportOpen ? {
@@ -182,11 +193,12 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     }}
     fixedFooter={!reportOpen && !showHome && !showTransition && !isSchedule}
     overlay={overlay}
-    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'}
-      onHome={() => setReportOpen(false)} onReport={() => setReportOpen(true)} /> : undefined}
+    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro || reportGuide}
+      onHome={() => setReportOpen(false)} onReport={openReport} /> : undefined}
   >
-    {reportOpen && <ReportPage />}
-    {showHome && <Ut2Home firstStart={home === 'start'} onResume={() => setHome(null)} onOpenReport={() => setReportOpen(true)} />}
+    {reportOpen && <ReportPage initialSurveyGuide={initialSurveyGuide} />}
+    {reportOpen && <Ut2ReportGuide containerRef={focusTarget} active={reportGuide} onClose={closeReportGuide} />}
+    {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={openReport} />}
     {position.screen === 'action'
       ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />
       : showTransition && position.screen === 'transition'

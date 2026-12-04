@@ -8,12 +8,13 @@ const tabs = [
   { id: 'settings', label: '설정', Icon: IconSet, enabled: false },
 ] as const
 
-export function Ut2TabBar({ activeTab, onHome, onReport }: {
+export function Ut2TabBar({ activeTab, onHome, onReport, inert = false }: {
   activeTab: 'home' | 'report'
   onHome: () => void
   onReport: () => void
+  inert?: boolean
 }) {
-  return <nav className={styles.tabBar} aria-label="하단 탭">
+  return <nav className={styles.tabBar} aria-label="하단 탭" data-ut2-tabbar inert={inert || undefined}>
     {tabs.map(tab => {
       const active = tab.id === activeTab
       return <button

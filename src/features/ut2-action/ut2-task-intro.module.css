@@ -1,0 +1,46 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: rgb(0 0 0 / 80%);
+  color: var(--color-text-inverse);
+  pointer-events: none;
+}
+
+.content { color: var(--color-text-inverse); padding-top: var(--padding-500); padding-bottom: var(--padding-400); }
+
+.close {
+  position: absolute;
+  z-index: 14;
+  top: 58px;
+  right: var(--padding-ios-x);
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-opacity-white-400);
+  color: var(--color-icon-inverse);
+  cursor: pointer;
+}
+
+.message {
+  position: relative;
+  z-index: 13;
+  padding: 0;
+  text-align: center;
+}
+
+.message h1 {
+  margin: 0;
+  font: var(--type-ios-title-small-font);
+  letter-spacing: var(--type-ios-title-small-tracking);
+  word-break: keep-all;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-text-inverse);
+  outline-offset: 2px;
+}
