@@ -196,7 +196,8 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro || reportGuide}
       onHome={() => setReportOpen(false)} onReport={openReport} /> : undefined}
   >
-    {reportOpen && <Ut2ReportGuide active={reportGuide} onClose={() => setReportGuide(false)}><ReportPage /></Ut2ReportGuide>}
+    {reportOpen && <ReportPage />}
+    {reportOpen && <Ut2ReportGuide containerRef={focusTarget} active={reportGuide} onClose={() => setReportGuide(false)} />}
     {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={openReport} />}
     {position.screen === 'action'
       ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />
