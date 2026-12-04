@@ -3,9 +3,8 @@ import { IconClose } from '../../icons'
 import guide from './ut2-task-intro.module.css'
 import styles from './ut2-report-guide.module.css'
 
-/** Adapt the existing report tablist without changing the report owner's files. */
+/** 리포트 탭의 원래 위치를 유지하며 안내 중에만 강조한다. */
 export function Ut2ReportGuide({ active, onClose, containerRef }: { active: boolean; onClose: () => void; containerRef: RefObject<HTMLElement | null> }) {
-
   const backdrop = useRef<HTMLDivElement>(null)
   const message = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
@@ -15,8 +14,7 @@ export function Ut2ReportGuide({ active, onClose, containerRef }: { active: bool
     const tabs = host?.querySelector<HTMLElement>('[role="tablist"][aria-label="리포트 종류"]')
     const frame = host?.closest<HTMLElement>('[data-ut2-frame]')
     if (!tabs || !frame) return
-    // The shell reuses its scroll container when switching from home to report.
-    // Start at the report's own top before measuring the existing tabs.
+    // 홈과 리포트가 공유하는 스크롤 영역을 맨 위로 옮긴 뒤 탭 위치를 측정한다.
     const scroller = host?.closest('main')
     if (scroller) scroller.scrollTop = 0
     const siblings = Array.from(tabs.parentElement?.children ?? []).filter(element => element !== tabs && element instanceof HTMLElement) as HTMLElement[]
@@ -45,11 +43,10 @@ export function Ut2ReportGuide({ active, onClose, containerRef }: { active: bool
   }, [active, containerRef, onClose])
   if (!active) return null
   return <>
-      <div ref={backdrop} className={guide.screen} aria-hidden="true" />
+      <div ref={backdrop} className={`${guide.screen} ${styles.backdrop}`} aria-hidden="true" />
       <button ref={close} className={guide.close} type="button" aria-label="리포트 안내 닫기" onClick={onClose}><IconClose size={24} aria-hidden="true" /></button>
       <div ref={message} className={`${guide.message} ${styles.message}`} role="note">
         <h1>일간·주간·역할 탭을 눌러<br />리포트를 살펴보고,<br />각 리포트의 질문에 답해 주세요.</h1>
       </div>
-
   </>
 }

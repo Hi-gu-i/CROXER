@@ -8,3 +8,7 @@
   right: var(--padding-ios-x);
   color: var(--color-text-inverse);
 }
+
+.backdrop {
+  backdrop-filter: blur(6px);
+}

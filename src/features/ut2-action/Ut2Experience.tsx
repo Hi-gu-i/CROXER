@@ -1,26 +1,25 @@
-import { Ut2ReportGuide } from './Ut2ReportGuide'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '../../components'
 import { getUt2BlockInput, getUt2Position, getUt2Progress, getUt2Result, saveUt2Position } from '../../data/ut2Store'
 import { UT2_ACTIONS, type Ut2CardId } from '../../data/ut2Types'
 import { useUt2Session } from '../../data/useUt2Session'
 import { Ut2Home } from '../home/Ut2Home'
 import { ReportPage } from '../report'
-import homeStyles from '../home/ut2-home.module.css'
-import appStyles from '../../app.module.css'
 import { Ut2Onboarding } from '../ut2-onboarding/Ut2Onboarding'
-import { Ut2Notify } from '../ut2-blocks/notify/Ut2Notify'
-import { Ut2Checklist } from '../ut2-blocks/checklist/Ut2Checklist'
-import { Ut2SchedulePage } from '../ut2-schedule/Ut2SchedulePage'
-import { RescheduleBlock } from '../ut2-blocks/reschedule/RescheduleBlock'
 import { ChooseBlock } from '../ut2-blocks/choose/ChooseBlock'
+import { Ut2Checklist } from '../ut2-blocks/checklist/Ut2Checklist'
+import { Ut2Notify } from '../ut2-blocks/notify/Ut2Notify'
+import { RescheduleBlock } from '../ut2-blocks/reschedule/RescheduleBlock'
+import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
 import type { Ut2BlockFooter } from '../ut2-blocks/shared/blockContract'
-import { Button } from '../../components'
+import { Ut2SchedulePage } from '../ut2-schedule/Ut2SchedulePage'
 import { ActionIcon } from './Ut2Design'
 import { Ut2Handoff } from './Ut2Handoff'
-
-import { Ut2TabBar } from './Ut2TabBar'
-import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
+import { Ut2ReportGuide } from './Ut2ReportGuide'
 import { Ut2FixedFooter, Ut2ScheduleShell, Ut2ScreenShell } from './Ut2ScreenShell'
+import { Ut2TabBar } from './Ut2TabBar'
+import appStyles from '../../app.module.css'
+import homeStyles from '../home/ut2-home.module.css'
 import styles from './ut2.module.css'
 
 const labelFor = (action: string) => UT2_ACTIONS.find(item => item.id === action)?.label
@@ -112,6 +111,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
   const [taskIntro, setTaskIntro] = useState(initialTaskIntro)
   const [reportOpen, setReportOpen] = useState(initialReportGuide || initialSurveyGuide)
   const [reportGuide, setReportGuide] = useState(initialReportGuide)
+  const closeReportGuide = useCallback(() => setReportGuide(false), [])
   const [reportGuideSeen, setReportGuideSeen] = useState(initialReportGuide)
   const openReport = () => {
     if (!reportGuideSeen && getUt2Progress().doneCount === 4) {
@@ -197,7 +197,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
       onHome={() => setReportOpen(false)} onReport={openReport} /> : undefined}
   >
     {reportOpen && <ReportPage initialSurveyGuide={initialSurveyGuide} />}
-    {reportOpen && <Ut2ReportGuide containerRef={focusTarget} active={reportGuide} onClose={() => setReportGuide(false)} />}
+    {reportOpen && <Ut2ReportGuide containerRef={focusTarget} active={reportGuide} onClose={closeReportGuide} />}
     {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={openReport} />}
     {position.screen === 'action'
       ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />

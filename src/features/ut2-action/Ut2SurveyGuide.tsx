@@ -5,7 +5,7 @@ import { ResImgWrite } from '../../res-img'
 import shared from './ut2-task-intro.module.css'
 import styles from './ut2-survey-guide.module.css'
 
-/** Keep the guide anchored to the shell even when the report is scrolled. */
+/** 리포트를 스크롤해도 안내는 쉘에 고정한다. */
 export function Ut2SurveyGuide({ onClose }: { onClose: () => void }) {
   const anchor = useRef<HTMLSpanElement>(null)
   const dialog = useRef<HTMLDivElement>(null)
@@ -44,7 +44,7 @@ export function Ut2SurveyGuide({ onClose }: { onClose: () => void }) {
         <IconClose size={24} aria-hidden="true" />
       </button>
       <div className={`${shared.message} ${styles.message}`}>
-        <ResImgWrite aria-hidden="true" />
+        <ResImgWrite size={96} aria-hidden="true" />
         <h1 id="ut2-survey-guide-title">잠시 시간을 내어<br />설문에 답해주세요.</h1>
       </div>
     </div>, frame)}
