@@ -68,7 +68,7 @@ export const ROLE_SLOTS: ReportSlot[] = [
   {
     id: 'R-09',
     report: 'role',
-    title: '개입 수용 방식',
+    title: 'AI 개입 수용 방식',
     content: (ctx) => `${topic(ctx.roles[mostEdited(ctx)].name)} 주로 고쳐서 받아요 · 개입은 주 8회 → 3회`,
     questionCard: 'R-Q5',
     question: () => '첫 주와 지금, 어느 제안이 나에게 맞나요?',

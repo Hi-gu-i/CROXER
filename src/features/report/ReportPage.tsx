@@ -8,9 +8,9 @@ import { WEEK_SLOTS } from './weekSlots'
 import styles from './report-page.module.css'
 
 const periods: { id: ReportKind; label: string; summary: string }[] = [
-  { id: 'day', label: '일간', summary: '오늘 무엇을 정리할까' },
-  { id: 'week', label: '주간', summary: '왜 그렇게 됐을까' },
-  { id: 'role', label: '역할', summary: '역할마다 나는 어떻게 일할까' },
+  { id: 'day', label: '일간', summary: '오늘 무엇을 정리할까요?' },
+  { id: 'week', label: '주간', summary: '왜 그렇게 됐을까요?' },
+  { id: 'role', label: '역할', summary: '역할마다 나는 어떻게 일할까요?' },
 ]
 
 const SLOTS = { day: DAY_SLOTS, week: WEEK_SLOTS, role: ROLE_SLOTS }
