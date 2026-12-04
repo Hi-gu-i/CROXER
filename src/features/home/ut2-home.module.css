@@ -41,3 +41,4 @@
   color: var(--color-opacity-white-600);
 }
 .wave path { fill: none; stroke: currentColor; stroke-width: 4px; stroke-linecap: round; }
+.spotlight { position: relative; z-index: 13; }

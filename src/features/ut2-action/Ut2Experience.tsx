@@ -16,7 +16,7 @@ import type { Ut2BlockFooter } from '../ut2-blocks/shared/blockContract'
 import { Button } from '../../components'
 import { ActionIcon } from './Ut2Design'
 import { Ut2Handoff } from './Ut2Handoff'
-import { Ut2TaskIntro } from './Ut2TaskIntro'
+
 import { Ut2TabBar } from './Ut2TabBar'
 import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
 import { Ut2FixedFooter, Ut2ScheduleShell, Ut2ScreenShell } from './Ut2ScreenShell'
@@ -183,12 +183,12 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
       onHomeClick: canGoHome ? () => setHome('resume') : undefined,
     }}
     fixedFooter={!reportOpen && !showHome && !showTransition && !isSchedule}
-    overlay={taskIntro ? <Ut2TaskIntro onClose={() => setTaskIntro(false)} /> : overlay}
+    overlay={overlay}
     tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro}
       onHome={() => setReportOpen(false)} onReport={() => setReportOpen(true)} /> : undefined}
   >
     {reportOpen && <ReportPage />}
-    {showHome && <Ut2Home firstStart={home === 'start'} onResume={() => setHome(null)} onOpenReport={() => setReportOpen(true)} />}
+    {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={() => setReportOpen(true)} />}
     {position.screen === 'action'
       ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />
       : showTransition && position.screen === 'transition'

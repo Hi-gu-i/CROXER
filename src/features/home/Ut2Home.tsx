@@ -1,3 +1,4 @@
+import { Ut2TaskIntro } from '../ut2-action/Ut2TaskIntro'
 import { useState } from 'react'
 import { getUt2BlockInput, getUt2Cards, getUt2Position, getUt2Progress, getUt2Role, getUt2TimeOfRole } from '../../data/ut2Store'
 import { UT2_ACTIONS, type Ut2ActionKind, type Ut2RoleId } from '../../data/ut2Types'
@@ -10,8 +11,8 @@ const actionLabel = (action: Ut2ActionKind) => UT2_ACTIONS.find(item => item.id 
 const toneOf = (id: Ut2RoleId) => id === 'role-a' ? 'yellow' : 'violet'
 const art = { reschedule: ResImgCalendar, choose: ResImgCard, notify: ResImgSend, checklist: ResImgWrite }
 
-export function Ut2Home({ onResume, onOpenReport, firstStart = false }: {
-  onResume: () => void; onOpenReport: () => void; firstStart?: boolean
+export function Ut2Home({ onResume, onOpenReport, firstStart = false, taskIntro = false, onCloseIntro }: {
+  onResume: () => void; onOpenReport: () => void; firstStart?: boolean; taskIntro?: boolean; onCloseIntro?: () => void
 }) {
   const [tab, setTab] = useState<HomeTab>('waiting')
   const position = getUt2Position()
@@ -30,8 +31,8 @@ export function Ut2Home({ onResume, onOpenReport, firstStart = false }: {
   const context = [time, chosen?.placeName].filter(Boolean).join(' · ')
 
   return <section className={styles.page} aria-label="CROXER 홈">
-    <HomeHeader brandClassName={ut.brand} />
-    <div className={ut.hero}>
+    <div inert={taskIntro || undefined}><HomeHeader brandClassName={ut.brand} /></div>
+    <div className={`${ut.hero} ${taskIntro ? ut.spotlight : ''}`}>
       <HomeFeaturedCard
         className={ut.featured}
         roleLabel={next?.role.name ?? '오늘의 활동'}
@@ -48,10 +49,11 @@ export function Ut2Home({ onResume, onOpenReport, firstStart = false }: {
         cta={finished ? '리포트 보기' : firstStart ? '시작하기' : '이어서 하기'}
       />
     </div>
+    {taskIntro && onCloseIntro && <Ut2TaskIntro onClose={onCloseIntro} />}
     <svg className={ut.wave} viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true">
       <path d="M0 40C77 38 108 2 180 2s103 36 180 38" vectorEffect="non-scaling-stroke" />
     </svg>
-    <section className={styles.section} aria-label="다른 액션">
+    <section className={styles.section} aria-label="다른 액션" inert={taskIntro || undefined}>
       <HomeActivityTabs waiting={waiting.length} running={running.length} selected={tab} onSelect={setTab} />
       <ul className={styles.list}>
         {listed.length === 0 && <li className={styles.empty}>이 상태의 다른 액션이 없어요.</li>}
