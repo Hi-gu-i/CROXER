@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DAY_SLOTS } from './daySlots'
 import { ReportSlotCard } from './ReportSlotCard'
-import { useReportContext } from './reportContext'
+import { pickSlots, useReportContext } from './reportContext'
 import type { ReportKind } from './reportSlotTypes'
 import { ROLE_SLOTS } from './roleSlots'
 import { WEEK_SLOTS } from './weekSlots'
@@ -23,7 +23,8 @@ const isReview = () => new URLSearchParams(window.location.search).get('review')
  * 일간 = 처리, 주간 = 해석, 역할 = 역할별 패턴. 자리마다 A·B 그래프 중 하나를
  * 참가자별로 고정된 무작위로 보여주고, 그래프 아래에 같은 질문을 둔다.
  * 역할 이름은 2차 체험에서 만든 역할을 읽고, 패턴 숫자는 가상 데이터를 쓴다.
- * 참가자에게는 번호와 A/B 표시가 보이지 않는다. 팀 검토는 주소에 `review=1`을 붙인다.
+ * 참가자에게는 탭마다 1~2자리만 보이고(pickSlots), 번호와 A/B 표시는 보이지 않는다.
+ * 팀 검토는 주소에 `review=1`을 붙인다. 모든 자리가 보이고, 참가자에게 보이는 자리에 표시가 붙는다.
  */
 export function ReportPage() {
   const ctx = useReportContext()
@@ -31,6 +32,8 @@ export function ReportPage() {
   const [review] = useState(isReview)
   const [showBoth, setShowBoth] = useState(false)
   const current = periods.find((item) => item.id === period) ?? periods[0]
+  const shown = pickSlots(ctx, period, SLOTS[period])
+  const slots = review ? SLOTS[period] : shown
 
   return (
     <section className={styles.page} aria-labelledby="report-title">
@@ -71,8 +74,8 @@ export function ReportPage() {
             ))}
           </ul>
         )}
-        {SLOTS[period].map((slot) => (
-          <ReportSlotCard key={slot.id} slot={slot} ctx={ctx} review={review} showBoth={review && showBoth} />
+        {slots.map((slot) => (
+          <ReportSlotCard key={slot.id} slot={slot} ctx={ctx} review={review} shown={shown.includes(slot)} showBoth={review && showBoth} />
         ))}
       </div>
     </section>

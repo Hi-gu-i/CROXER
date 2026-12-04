@@ -82,8 +82,30 @@ function actsOf(roles: ReportRole[]): [string, string, string] {
 
 /** 자리마다 참가자별로 고정된 A/B. 같은 기준값이면 늘 같은 쪽이 나온다 */
 export function pickVariant(seed: string, slotId: string): 'A' | 'B' {
+  return hashOf(`${seed}:${slotId}`) % 2 === 0 ? 'A' : 'B'
+}
+
+/**
+ * 탭마다 참가자에게 보여줄 자리 1~2개. 참가자 기준값과 역할 활동 이름으로 고르므로
+ * 활동이 다르면 다른 자리가, 같은 참가자가 다시 들어오면 같은 자리가 나온다. 순서는 원래 자리 순서를 지킨다.
+ */
+export function pickSlots<T extends { id: string }>(ctx: ReportContext, kind: string, slots: T[]): T[] {
+  const key = `${ctx.seed}:${ctx.roles.map((role) => role.activity).join('|')}`
+  const count = Math.min(slots.length, 1 + (hashOf(`${key}:${kind}:count`) % 2))
+  const chosen = new Set(
+    slots
+      .map((slot) => ({ id: slot.id, rank: hashOf(`${key}:${slot.id}`) }))
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, count)
+      .map((item) => item.id),
+  )
+  return slots.filter((slot) => chosen.has(slot.id))
+}
+
+/** 같은 글자열이면 늘 같은 0 이상 정수. FNV-1a 뒤에 비트를 섞는다 */
+function hashOf(text: string) {
   let hash = 2166136261
-  for (const ch of `${seed}:${slotId}`) {
+  for (const ch of text) {
     hash ^= ch.charCodeAt(0)
     hash = Math.imul(hash, 16777619)
   }
@@ -93,7 +115,7 @@ export function pickVariant(seed: string, slotId: string): 'A' | 'B' {
   hash ^= hash >>> 13
   hash = Math.imul(hash, 0xc2b2ae35)
   hash ^= hash >>> 16
-  return (hash >>> 0) % 2 === 0 ? 'A' : 'B'
+  return hash >>> 0
 }
 
 function hasFinalConsonant(word: string) {
