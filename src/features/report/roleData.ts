@@ -108,7 +108,7 @@ export function dayTotals(ctx: ReportContext) {
   return DAYS.map((_, day) => ctx.roles.reduce((sum, _role, index) => sum + HOURS_BY_ROLE[index][day], 0))
 }
 
-/* ── R-09 개입 수용 방식 ──────────────────────────── */
+/* ── R-09 AI 개입 수용 방식 ──────────────────────────── */
 
 export function mostEdited(ctx: ReportContext) {
   return ctx.roles.reduce((best, _role, index) => (ACCEPT_BY_ROLE[index].edit > ACCEPT_BY_ROLE[best].edit ? index : best), 0)
