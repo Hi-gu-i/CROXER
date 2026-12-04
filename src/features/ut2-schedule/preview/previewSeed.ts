@@ -18,10 +18,10 @@ export function seedUt2Preview(sample: PreviewSample) {
     name: isLong ? '주말아침동네러닝' : '수영',
     kind: 'exercise',
     activityName: isLong ? '토요일 아침 한강러닝 모임준비' : '아침 수영 강습',
-    timeSlot: 'morning',
+    time: '07:00',
     companionName: null,
   })
-  saveUt2Role({ id: 'role-b', name: '밴드', kind: 'hobby', activityName: '주말 합주', timeSlot: 'evening', companionName: '지수' })
+  saveUt2Role({ id: 'role-b', name: '밴드', kind: 'hobby', activityName: '주말 합주', time: '19:00', companionName: '지수' })
   saveUt2Actions('role-a', ['reschedule', 'notify'])
   saveUt2Actions('role-b', ['choose', 'checklist'])
   saveUt2Conditions({
