@@ -16,6 +16,7 @@ import type { Ut2BlockFooter } from '../ut2-blocks/shared/blockContract'
 import { Button } from '../../components'
 import { ActionIcon } from './Ut2Design'
 import { Ut2Handoff } from './Ut2Handoff'
+import { Ut2TaskIntro } from './Ut2TaskIntro'
 import { Ut2TabBar } from './Ut2TabBar'
 import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
 import { Ut2FixedFooter, Ut2ScheduleShell, Ut2ScreenShell } from './Ut2ScreenShell'
@@ -103,10 +104,11 @@ function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
 
 const onboardingBack = { roleA: null, roleB: 'roleA', actions: 'roleB', conditions: 'actions' } as const
 
-export default function Ut2Experience({ devicePreview = false, initialHome = false }: { devicePreview?: boolean; initialHome?: boolean }) {
+export default function Ut2Experience({ devicePreview = false, initialHome = false, initialTaskIntro = false }: { devicePreview?: boolean; initialHome?: boolean; initialTaskIntro?: boolean }) {
   useUt2Session()
   const position = getUt2Position()
-  const [home, setHome] = useState<'start' | 'resume' | null>(initialHome ? 'resume' : null)
+  const [home, setHome] = useState<'start' | 'resume' | null>(initialTaskIntro ? 'start' : initialHome ? 'resume' : null)
+  const [taskIntro, setTaskIntro] = useState(initialTaskIntro)
   const [reportOpen, setReportOpen] = useState(false)
   const [keptCardId, setKeptCardId] = useState<Ut2CardId | null>(null)
   const focusTarget = useRef<HTMLElement>(null)
@@ -133,7 +135,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     case 'schedule':
       back = () => saveUt2Position({ screen: 'onboarding', step: 'conditions' })
       header = '오늘의 일정'
-      content = <Ut2SchedulePage onStart={() => setHome('start')} />
+      content = <Ut2SchedulePage onStart={() => { setHome('start'); setTaskIntro(true) }} />
       break
     case 'action': {
       const input = getUt2BlockInput(position.cardId)
@@ -181,8 +183,8 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
       onHomeClick: canGoHome ? () => setHome('resume') : undefined,
     }}
     fixedFooter={!reportOpen && !showHome && !showTransition && !isSchedule}
-    overlay={overlay}
-    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'}
+    overlay={taskIntro ? <Ut2TaskIntro onClose={() => setTaskIntro(false)} /> : overlay}
+    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro}
       onHome={() => setReportOpen(false)} onReport={() => setReportOpen(true)} /> : undefined}
   >
     {reportOpen && <ReportPage />}
