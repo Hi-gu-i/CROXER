@@ -3,7 +3,9 @@ import { getUt2BlockInput, getUt2Position, getUt2Progress, getUt2Result, saveUt2
 import { UT2_ACTIONS, type Ut2CardId } from '../../data/ut2Types'
 import { useUt2Session } from '../../data/useUt2Session'
 import { Ut2Home } from '../home/Ut2Home'
+import { ReportPage } from '../report'
 import homeStyles from '../home/ut2-home.module.css'
+import appStyles from '../../app.module.css'
 import { Ut2Onboarding } from '../ut2-onboarding/Ut2Onboarding'
 import { Ut2Notify } from '../ut2-blocks/notify/Ut2Notify'
 import { Ut2Checklist } from '../ut2-blocks/checklist/Ut2Checklist'
@@ -14,6 +16,7 @@ import type { Ut2BlockFooter } from '../ut2-blocks/shared/blockContract'
 import { Button } from '../../components'
 import { ActionIcon } from './Ut2Design'
 import { Ut2Handoff } from './Ut2Handoff'
+import { Ut2TabBar } from './Ut2TabBar'
 import { Ut2ResultLine } from '../ut2-blocks/shared/BlockParts'
 import { Ut2FixedFooter, Ut2ScheduleShell, Ut2ScreenShell } from './Ut2ScreenShell'
 import styles from './ut2.module.css'
@@ -84,16 +87,17 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
   useUt2Session()
   const position = getUt2Position()
   const [home, setHome] = useState<'start' | 'resume' | null>(initialHome ? 'resume' : null)
+  const [reportOpen, setReportOpen] = useState(false)
   const [keptCardId, setKeptCardId] = useState<Ut2CardId | null>(null)
   const focusTarget = useRef<HTMLElement>(null)
-  const showHome = home !== null || position.screen === 'finished'
-  const showTransition = !showHome && position.screen === 'transition' && position.finishedCardId !== keptCardId
+  const showHome = !reportOpen && (home !== null || position.screen === 'finished')
+  const showTransition = !reportOpen && !showHome && position.screen === 'transition' && position.finishedCardId !== keptCardId
   const canGoHome = !showHome
   useEffect(() => {
     if (showTransition) return
     focusTarget.current?.focus({ preventScroll: true })
     if (focusTarget.current) focusTarget.current.scrollTop = 0
-  }, [position, showHome, showTransition])
+  }, [position, showHome, showTransition, reportOpen])
   let content: ReactNode = null
   let header = 'CROXER'
   let back: (() => void) | undefined
@@ -146,20 +150,27 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
   return <Ut2ScreenShell
     devicePreview={devicePreview}
     mainRef={focusTarget}
-    mainClassName={showHome ? homeStyles.scroll : isAction || isSchedule ? styles.actionViewport : styles.page}
+    mainClassName={reportOpen ? `${appStyles.screen} ${appStyles.screenWithTabBar}`
+      : showHome ? `${homeStyles.scroll} ${appStyles.screenWithTabBar}`
+        : isAction || isSchedule ? styles.actionViewport : styles.page}
     homeStyle={showHome ? homeStyles.frame : undefined}
-    header={showHome || showTransition ? undefined : {
+    header={reportOpen ? {
+      roleLabel: 'CROXER', roleTone: 'neutral', backLabel: '홈으로', onBackClick: () => setReportOpen(false),
+    } : showHome || showTransition ? undefined : {
       roleLabel: header, roleTone: tone, onBackClick: back,
       onHomeClick: canGoHome ? () => setHome('resume') : undefined,
     }}
-    fixedFooter={!showHome && !showTransition && !isSchedule}
+    fixedFooter={!reportOpen && !showHome && !showTransition && !isSchedule}
     overlay={overlay}
+    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'}
+      onHome={() => setReportOpen(false)} onReport={() => setReportOpen(true)} /> : undefined}
   >
-    {showHome && <Ut2Home firstStart={home === 'start'} onResume={() => setHome(null)} />}
+    {reportOpen && <ReportPage />}
+    {showHome && <Ut2Home firstStart={home === 'start'} onResume={() => setHome(null)} onOpenReport={() => setReportOpen(true)} />}
     {position.screen === 'action'
-      ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome} />
+      ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />
       : isSchedule
-        ? (!showHome && <Ut2ScheduleShell key={position.screen}>{content}</Ut2ScheduleShell>)
-        : <div hidden={showHome}><div className={styles.body}>{content}</div></div>}
+        ? (!showHome && !reportOpen && <Ut2ScheduleShell key={position.screen}>{content}</Ut2ScheduleShell>)
+        : <div hidden={showHome || reportOpen}><div className={styles.body}>{content}</div></div>}
   </Ut2ScreenShell>
 }
