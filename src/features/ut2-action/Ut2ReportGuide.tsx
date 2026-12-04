@@ -14,6 +14,10 @@ export function Ut2ReportGuide({ active, onClose, children }: { active: boolean;
     const tabs = host?.querySelector<HTMLElement>('[role="tablist"][aria-label="리포트 종류"]')
     const frame = host?.closest<HTMLElement>('[data-ut2-frame]')
     if (!tabs || !frame) return
+    // The shell reuses its scroll container when switching from home to report.
+    // Start at the report's own top before measuring the existing tabs.
+    const scroller = host?.closest('main')
+    if (scroller) scroller.scrollTop = 0
     const siblings = Array.from(tabs.parentElement?.children ?? []).filter(element => element !== tabs && element instanceof HTMLElement) as HTMLElement[]
     const previous = siblings.map(element => element.inert)
     siblings.forEach(element => { element.inert = true })
@@ -33,7 +37,7 @@ export function Ut2ReportGuide({ active, onClose, children }: { active: boolean;
       document.body.style.overflow = overflow
     }
   }, [active])
-  return <div ref={root} className={active ? styles.active : undefined} onClickCapture={event => {
+  return <div ref={root} className={`${styles.host} ${active ? styles.active : ''}`} onClickCapture={event => {
     if (active && event.target instanceof Element && event.target.closest('[role="tab"]')) onClose()
   }}>
     {children}

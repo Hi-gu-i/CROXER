@@ -1,3 +1,7 @@
+.host {
+  /* Keep ReportPage in the shell's original flex layout, including its sizing. */
+  display: contents;
+}
 .active [role="tablist"][aria-label="리포트 종류"] {
   position: relative;
   z-index: 13;
