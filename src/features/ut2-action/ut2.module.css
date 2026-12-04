@@ -33,6 +33,28 @@
 .page small { font: var(--type-ios-body-small-font); }
 .choices { display: flex; flex-wrap: wrap; gap: var(--gap-100); }
 .page .choice { min-height: var(--gap-800); padding: var(--padding-100) var(--padding-300); font: var(--type-ios-body-accent-font); }
+.actionGuide {
+  display: grid;
+  gap: var(--gap-150);
+  margin: 0;
+  padding: var(--padding-300);
+  list-style: none;
+  border-radius: var(--radius-card-sm);
+  background: var(--color-surface-default);
+}
+.actionGuide li {
+  display: grid;
+  grid-template-columns: 20px 48px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-150);
+  font: var(--type-ios-body-small-font);
+}
+.actionGuide svg { color: var(--color-icon-brand); }
+.actionGuide strong { font-weight: var(--font-weight-semibold); white-space: nowrap; }
+.actionGuide span { color: var(--color-text-secondary); }
+.actionChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-100); }
+.page .actionChoices .choice { display: flex; align-items: center; justify-content: center; gap: var(--gap-100); min-width: 0; }
+.actionChoices svg { flex: none; }
 .roleTag { white-space: normal; }
 .actionLabel { font: var(--type-ios-body-accent-font); }
 .heroIcon { width: fit-content; display: inline-flex; padding: var(--padding-200); border-radius: var(--radius-card-sm); color: var(--color-icon-brand); background: var(--color-bg-brand-subtle); }

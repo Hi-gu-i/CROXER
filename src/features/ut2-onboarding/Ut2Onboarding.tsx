@@ -4,12 +4,18 @@ import { UT2_ACTIONS, UT2_CHECKLIST_TIMINGS, UT2_CHOOSE_PRIORITIES, UT2_ROLE_IDS
 import { getUt2ValidationMessage, validateUt2Actions, validateUt2Conditions, validateUt2RoleDraft, type Ut2ValidationIssue } from '../../data/ut2Validation'
 import { Button, Card } from '../../components'
 import { IconDown } from '../../icons'
-import { Choice, RoleBadge, Steps } from '../ut2-action/Ut2Design'
+import { ActionIcon, Choice, RoleBadge, Steps } from '../ut2-action/Ut2Design'
 import styles from '../ut2-action/ut2.module.css'
 import { Ut2FixedFooter } from '../ut2-action/Ut2ScreenShell'
 
 const steps: Ut2OnboardingStep[] = ['roleA', 'roleB', 'actions', 'conditions']
 const actionLabel = (action: Ut2ActionKind) => UT2_ACTIONS.find(item => item.id === action)?.label
+const actionDescriptions: Record<Ut2ActionKind, string> = {
+  reschedule: '시간을 옮기거나 그대로 둬요',
+  choose: '장소 후보 세 곳을 비교해요',
+  notify: '전송 없이 메시지 초안을 봐요',
+  checklist: '준비물을 확인하고 체크해요',
+}
 type Conditions = Partial<Record<Ut2CardId, Ut2ActionCondition>>
 
 function Issues({ issues }: { issues: Ut2ValidationIssue[] }) {
@@ -100,11 +106,20 @@ function ActionsForm() {
   }
   return <>
     <h1>역할마다 액션을 두 개 골라요</h1>
-    <p>같은 액션을 두 역할에서 골라도 돼요.</p>
+    <ul className={styles.actionGuide} aria-label="액션 안내">
+      {UT2_ACTIONS.map(action => <li key={action.id}>
+        <ActionIcon action={action.id} size={20} aria-hidden="true" />
+        <strong>{action.label}</strong>
+        <span>{actionDescriptions[action.id]}</span>
+      </li>)}
+    </ul>
     {UT2_ROLE_IDS.map(id => <Card as="div" key={id} size="lg"><fieldset className={styles.group}>
       <legend><RoleBadge id={id}>{getUt2RoleDraft(id)?.name} · {selected[id].length}/2</RoleBadge></legend>
-      <div className={styles.choices}>
-        {UT2_ACTIONS.map(action => <Choice key={action.id} pressed={selected[id].includes(action.id)} disabled={selected[id].length === 2 && !selected[id].includes(action.id)} onClick={() => toggle(id, action.id)}>{action.label}</Choice>)}
+      <div className={styles.actionChoices}>
+        {UT2_ACTIONS.map(action => <Choice key={action.id} pressed={selected[id].includes(action.id)} disabled={selected[id].length === 2 && !selected[id].includes(action.id)} onClick={() => toggle(id, action.id)}>
+          <ActionIcon action={action.id} size={20} aria-hidden="true" />
+          {action.label}
+        </Choice>)}
       </div>
     </fieldset></Card>)}
     <Issues issues={errors} />
