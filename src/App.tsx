@@ -79,10 +79,10 @@ const activityScreens: Partial<Record<ActivityId, ComponentType<ActivityScreenPr
 }
 
 export default function App() {
-  // The second-round UT can be reviewed without replacing the existing app.
-  return new URLSearchParams(window.location.search).get('ut') === '2'
-    ? <Ut2Experience />
-    : <ExistingApp />
+  // The second-round UT is the default; keep the first-round app available explicitly.
+  return new URLSearchParams(window.location.search).get('ut') === '1'
+    ? <ExistingApp />
+    : <Ut2Experience />
 }
 
 function ExistingApp() {
