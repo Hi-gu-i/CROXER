@@ -24,6 +24,7 @@ const isReview = () => new URLSearchParams(window.location.search).get('review')
  * 참가자별로 고정된 무작위로 보여주고, 그래프 아래에 같은 질문을 둔다.
  * 역할 이름은 2차 체험에서 만든 역할을 읽고, 패턴 숫자는 가상 데이터를 쓴다.
  * 참가자에게는 탭마다 1~2자리만 보이고(pickSlots), 번호와 A/B 표시는 보이지 않는다.
+ * 숫자는 가상 데이터라 맨 위에 '예시 리포트' 안내를 둔다. 2차는 역할 이름·활동·시각을 참가자가 고른 값으로 채운다.
  * 팀 검토는 주소에 `review=1`을 붙인다. 모든 자리가 보이고, 참가자에게 보이는 자리에 표시가 붙는다.
  */
 export function ReportPage() {
@@ -47,6 +48,13 @@ export function ReportPage() {
           </button>
         )}
       </header>
+
+      <p className={styles.exampleNote}>
+        <strong>예시 리포트예요.</strong>{' '}
+        {ctx.roles.some((role) => role.time)
+          ? 'CROXER를 2주 동안 쓰면 이렇게 정리해 드려요. 역할 이름과 시간은 내가 정한 것이고, 숫자는 예시로 채웠어요.'
+          : 'CROXER를 2주 동안 쓰면 이렇게 정리해 드려요. 역할과 숫자는 예시로 채웠어요.'}
+      </p>
 
       <div className={styles.periodTabs} role="tablist" aria-label="리포트 종류">
         {periods.map((item) => (

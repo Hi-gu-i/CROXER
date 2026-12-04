@@ -69,6 +69,22 @@
   text-align: center;
 }
 
+/* 예시 리포트 안내: 숫자가 내 기록이 아님을 맨 위에서 알린다 */
+.exampleNote {
+  margin: 0;
+  padding: var(--padding-150) var(--padding-200);
+  border-radius: var(--radius-150);
+  background: var(--color-bg-brand-subtle);
+  font: var(--type-ios-caption-large-font);
+  color: var(--color-text-secondary);
+  word-break: keep-all;
+}
+
+.exampleNote strong {
+  color: var(--color-text-brand);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* 이번 주 요일 */
 /* 시안 Selector: 40×52 칸 7개, 칸 사이 10px, 가운데 정렬 */
 .weekStrip {

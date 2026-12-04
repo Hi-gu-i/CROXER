@@ -1,7 +1,7 @@
 import { percent } from './chartTheme'
 import { topic } from './reportContext'
 import type { ReportSlot } from './reportSlotTypes'
-import { todayOf, FOCUS_PEAK, LOAD, UNIT } from './dayData'
+import { todayOf, focusOf, LOAD, UNIT } from './dayData'
 import { TodayRings, TodayBar, FocusBars, FocusClock, LoadBars, LoadBlocks, UnitBars, UnitSplit } from './DayGraphs'
 
 export const DAY_SLOTS: ReportSlot[] = [
@@ -15,8 +15,10 @@ export const DAY_SLOTS: ReportSlot[] = [
     },
     questionCard: 'D-Q1',
     question: (ctx) =>
-      todayOf(ctx).missed > 0 ? `못 한 ${ctx.acts[1]}, 내일 21:00으로 옮길까요?` : '오늘 정한 순서가 잘 맞았나요? 내일도 같은 순서로 할까요?',
-    choices: (ctx) => (todayOf(ctx).missed > 0 ? ['옮기기', '다른 시간', '안 하기'] : ['같은 순서로', '바꿀래요']),
+      todayOf(ctx).missed > 0
+        ? `못 한 ${ctx.acts[1]}, 내일 ${(ctx.roles[1] ?? ctx.roles[0]).time ?? '21:00'}에 다시 할까요?`
+        : '오늘 정한 순서가 잘 맞았나요? 내일도 같은 순서로 할까요?',
+    choices: (ctx) => (todayOf(ctx).missed > 0 ? ['다시 하기', '다른 시간', '안 하기'] : ['같은 순서로', '바꿀래요']),
     a: { source: 'D-00-2', kind: '겹 링', Graph: TodayRings },
     b: { source: 'D-00-3', kind: '가로 막대', Graph: TodayBar },
   },
@@ -24,10 +26,17 @@ export const DAY_SLOTS: ReportSlot[] = [
     id: 'D-01',
     report: 'day',
     title: '집중 시간대',
-    content: () => `${FOCUS_PEAK.start}–${FOCUS_PEAK.start + 2}시에 시작한 일은 7번 중 6번(${FOCUS_PEAK.value}%) 끝냈어요`,
+    content: (ctx) => {
+      const { peak } = focusOf(ctx)
+      return `${peak.start}–${peak.start + 2}시에 시작한 일은 7번 중 6번(${peak.value}%) 끝냈어요`
+    },
     questionCard: 'D-Q1',
-    question: (ctx) => `${ctx.acts[1]}, 내일 ${FOCUS_PEAK.start}:00으로 옮길까요?`,
-    choices: () => ['옮기기', '다른 시간', '안 하기'],
+    // 2차는 내가 고른 시각이 가장 잘 끝나는 구간이라, 옮기기 대신 그 시각을 지킬지 묻는다
+    question: (ctx) => {
+      const { peak, own } = focusOf(ctx)
+      return own ? `${ctx.acts[1]}, 내일도 ${peak.start}–${peak.start + 2}시에 할까요?` : `${ctx.acts[1]}, 내일 ${peak.start}:00으로 옮길까요?`
+    },
+    choices: (ctx) => (focusOf(ctx).own ? ['그대로', '다른 시간', '안 하기'] : ['옮기기', '다른 시간', '안 하기']),
     a: { source: 'G-01-a', kind: '막대', Graph: FocusBars },
     b: { source: 'G-01-b', kind: '원형 시계', Graph: FocusClock },
   },
@@ -47,10 +56,10 @@ export const DAY_SLOTS: ReportSlot[] = [
     id: 'D-05',
     report: 'day',
     title: '작업 단위 선호',
-    content: () =>
-      `${topic('기획서')} 나눠서 한 날 ${percent(UNIT.split.done, UNIT.split.tries)}% 끝냈어요 (90분 한 번은 ${percent(UNIT.long.done, UNIT.long.tries)}%)`,
+    content: (ctx) =>
+      `${topic(ctx.acts[1])} 나눠서 한 날 ${percent(UNIT.split.done, UNIT.split.tries)}% 끝냈어요 (90분 한 번은 ${percent(UNIT.long.done, UNIT.long.tries)}%)`,
     questionCard: null,
-    question: () => '기획서 90분, 45분 두 번으로 나눌까요?',
+    question: (ctx) => `${ctx.acts[1]} 90분, 45분 두 번으로 나눌까요?`,
     choices: () => ['두 번으로 나누기', '그대로 90분', '안 하기'],
     a: { source: 'G-05-a', kind: '비교 막대', Graph: UnitBars },
     b: { source: 'D-05-1', kind: '쪼개기 그림', Graph: UnitSplit },

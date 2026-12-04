@@ -1,7 +1,7 @@
 import { Chart, Label, Legend } from './ChartParts'
 import { arcPath, INK, offsets, percent, polar, wedgePath } from './chartTheme'
 import type { ReportContext } from './reportContext'
-import { todayOf, FOCUS, FOCUS_AVG, FOCUS_PEAK, LOAD, UNIT } from './dayData'
+import { todayOf, focusOf, LOAD, UNIT } from './dayData'
 
 export function TodayRings({ ctx }: { ctx: ReportContext }) {
   const t = todayOf(ctx)
@@ -82,7 +82,8 @@ export function TodayBar({ ctx }: { ctx: ReportContext }) {
   )
 }
 
-export function FocusBars() {
+export function FocusBars({ ctx }: { ctx: ReportContext }) {
+  const { items: FOCUS, avg: FOCUS_AVG, peak: FOCUS_PEAK } = focusOf(ctx)
   const base = 160
   const scale = 1.2
   return (
@@ -113,7 +114,8 @@ export function FocusBars() {
   )
 }
 
-export function FocusClock() {
+export function FocusClock({ ctx }: { ctx: ReportContext }) {
+  const { items: FOCUS, avg: FOCUS_AVG, peak: FOCUS_PEAK } = focusOf(ctx)
   const cx = 110
   const cy = 108
   return (
@@ -213,7 +215,7 @@ export function LoadBlocks({ ctx }: { ctx: ReportContext }) {
       title: '지금 계획',
       blocks: [
         { label: `${ctx.acts[0]} 준비`, start: 0, hours: 1, color: INK.brandSoft, text: INK.text },
-        { label: '리서치', start: 1, hours: 1.5, color: INK.brand, text: INK.white },
+        { label: shortName(ctx.acts[1], 6), start: 1, hours: 1.5, color: INK.brand, text: INK.white },
       ],
     },
     {
@@ -221,8 +223,8 @@ export function LoadBlocks({ ctx }: { ctx: ReportContext }) {
       title: '가볍게 바꾸면',
       blocks: [
         { label: `${ctx.acts[0]} 준비`, start: 0, hours: 1, color: INK.brandSoft, text: INK.text },
-        { label: '자료 읽기', start: 1, hours: 1, color: INK.brandMid, text: INK.white },
-        { label: '메일 정리', start: 2, hours: 0.5, color: INK.brandFaint, text: INK.text },
+        { label: shortName(ctx.acts[1], 6), start: 1, hours: 1, color: INK.brandMid, text: INK.white },
+        { label: '쉬는 시간', start: 2, hours: 0.5, color: INK.brandFaint, text: INK.text },
       ],
     },
   ]
@@ -289,7 +291,7 @@ export function UnitBars() {
   )
 }
 
-export function UnitSplit() {
+export function UnitSplit({ ctx }: { ctx: ReportContext }) {
   const dots = (done: number, tries: number, y: number) =>
     Array.from({ length: tries }, (_, index) => (
       <circle key={index} cx={226 + index * 18} cy={y} r={6} strokeWidth={2} style={{ fill: index < done ? INK.brand : INK.white, stroke: INK.brand }} />
@@ -301,7 +303,7 @@ export function UnitSplit() {
       </Label>
       <rect x={16} y={34} width={196} height={34} rx={8} style={{ fill: INK.muted }} />
       <Label x={114} y={56} anchor="middle" size={12} weight={600} color={INK.text}>
-        기획서 90분
+        {`${shortName(ctx.acts[1], 8)} 90분`}
       </Label>
       {dots(UNIT.long.done, UNIT.long.tries, 51)}
       <Label x={226} y={86} size={10} color={INK.faint}>
@@ -325,4 +327,9 @@ export function UnitSplit() {
       </Label>
     </Chart>
   )
+}
+
+/** 칸에 넣을 활동 이름. 길면 줄인다 */
+function shortName(name: string, max: number) {
+  return name.length > max ? `${name.slice(0, max)}…` : name
 }

@@ -1,5 +1,5 @@
 import { INK } from './chartTheme'
-import { topic } from './reportContext'
+import { hourOf, topic } from './reportContext'
 import type { ReportContext, ReportRole } from './reportContext'
 
 /*
@@ -48,8 +48,8 @@ export const ACCEPT_KINDS = [
 export function examplesOf(ctx: ReportContext, index: number) {
   const act = ctx.roles[index]?.activity ?? ctx.acts[index]
   return [
-    [`${act} 준비 시간 옮기기`, '리서치 시간 줄이기', '겹친 날 재배치'],
-    [`${act} 21시로 옮기기`, `${act} 여유 +15분 → +20분`, '기획서 쪼개기'],
+    [`${act} 준비 시간 옮기기`, `${act} 시간 줄이기`, '겹친 날 다시 배치'],
+    [`${act} 시간 옮기기`, `${act} 여유 +15분 → +20분`, `${act} 나눠서 하기`],
     ['비 오는 날 실내로', '공지 시간 바꾸기', '주말 장거리 줄이기'],
   ][index]
 }
@@ -81,6 +81,19 @@ export function evidenceOf(ctx: ReportContext) {
 }
 
 /* ── R-01 집중 시간대 ─────────────────────────────── */
+
+/**
+ * 역할별 집중 시간대. 2차 체험에서 역할 시각을 골랐으면 그 시각이 든 2시간 구간이
+ * 가장 높게 나오도록 만든다(새벽 0~6시는 비움). 시각이 없으면 위 가상 값.
+ */
+export function focusOf(ctx: ReportContext, index: number) {
+  const hour = hourOf(ctx.roles[index])
+  const sample = FOCUS_BY_ROLE[index] ?? FOCUS_BY_ROLE[0]
+  if (hour === null) return sample
+  const from = hour - (hour % 2)
+  const values = sample.values.map((_, col) => (col * 2 < 6 ? 0 : Math.max(10, 86 - Math.abs(col * 2 - from) * 14)))
+  return { peak: `${from}–${from + 2}시`, from, to: from + 2, values }
+}
 
 /* ── R-02 요일 리듬 ───────────────────────────────── */
 
