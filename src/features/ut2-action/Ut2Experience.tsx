@@ -1,3 +1,4 @@
+import { Ut2ReportGuide } from './Ut2ReportGuide'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { getUt2BlockInput, getUt2Position, getUt2Progress, getUt2Result, saveUt2Position } from '../../data/ut2Store'
 import { UT2_ACTIONS, type Ut2CardId } from '../../data/ut2Types'
@@ -104,22 +105,30 @@ function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
 
 const onboardingBack = { roleA: null, roleB: 'roleA', actions: 'roleB', conditions: 'actions' } as const
 
-export default function Ut2Experience({ devicePreview = false, initialHome = false, initialTaskIntro = false }: { devicePreview?: boolean; initialHome?: boolean; initialTaskIntro?: boolean }) {
+export default function Ut2Experience({ devicePreview = false, initialHome = false, initialTaskIntro = false, initialReportGuide = false }: { devicePreview?: boolean; initialHome?: boolean; initialTaskIntro?: boolean; initialReportGuide?: boolean }) {
   useUt2Session()
   const position = getUt2Position()
   const [home, setHome] = useState<'start' | 'resume' | null>(initialTaskIntro ? 'start' : initialHome ? 'resume' : null)
   const [taskIntro, setTaskIntro] = useState(initialTaskIntro)
-  const [reportOpen, setReportOpen] = useState(false)
+  const [reportOpen, setReportOpen] = useState(initialReportGuide)
+  const [reportGuide, setReportGuide] = useState(initialReportGuide)
+  const [reportGuideSeen, setReportGuideSeen] = useState(initialReportGuide)
+  const openReport = () => {
+    if (!reportGuideSeen && getUt2Progress().doneCount === 4) {
+      setReportGuide(true); setReportGuideSeen(true)
+    }
+    setReportOpen(true)
+  }
   const [keptCardId, setKeptCardId] = useState<Ut2CardId | null>(null)
   const focusTarget = useRef<HTMLElement>(null)
   const showHome = !reportOpen && (home !== null || position.screen === 'finished')
   const showTransition = !reportOpen && !showHome && position.screen === 'transition' && position.finishedCardId !== keptCardId
   const canGoHome = !showHome
   useEffect(() => {
-    if (showTransition || taskIntro) return
+    if (showTransition || taskIntro || reportGuide) return
     focusTarget.current?.focus({ preventScroll: true })
     if (focusTarget.current) focusTarget.current.scrollTop = 0
-  }, [position, showHome, showTransition, reportOpen, taskIntro])
+  }, [position, showHome, showTransition, reportOpen, taskIntro, reportGuide])
   let content: ReactNode = null
   let header = 'CROXER'
   let back: (() => void) | undefined
@@ -172,7 +181,7 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
   return <Ut2ScreenShell
     devicePreview={devicePreview}
     mainRef={focusTarget}
-    mainClassName={reportOpen ? `${appStyles.screen} ${appStyles.screenWithTabBar}`
+    mainClassName={reportOpen ? `${appStyles.screen} ${reportGuide ? homeStyles.guideLocked : ''} ${appStyles.screenWithTabBar}`
       : showHome ? `${homeStyles.scroll} ${taskIntro ? homeStyles.guideLocked : ''} ${appStyles.screenWithTabBar}`
         : isAction || isSchedule || showTransition ? styles.actionViewport : styles.page}
     homeStyle={showHome ? homeStyles.frame : undefined}
@@ -184,11 +193,11 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     }}
     fixedFooter={!reportOpen && !showHome && !showTransition && !isSchedule}
     overlay={overlay}
-    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro}
-      onHome={() => setReportOpen(false)} onReport={() => setReportOpen(true)} /> : undefined}
+    tabBar={showHome || reportOpen ? <Ut2TabBar activeTab={reportOpen ? 'report' : 'home'} inert={taskIntro || reportGuide}
+      onHome={() => setReportOpen(false)} onReport={openReport} /> : undefined}
   >
-    {reportOpen && <ReportPage />}
-    {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={() => setReportOpen(true)} />}
+    {reportOpen && <Ut2ReportGuide active={reportGuide} onClose={() => setReportGuide(false)}><ReportPage /></Ut2ReportGuide>}
+    {showHome && <Ut2Home taskIntro={taskIntro} onCloseIntro={() => setTaskIntro(false)} firstStart={home === 'start'} onResume={() => { setTaskIntro(false); setHome(null) }} onOpenReport={openReport} />}
     {position.screen === 'action'
       ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />
       : showTransition && position.screen === 'transition'

@@ -1,0 +1,10 @@
+.active [role="tablist"][aria-label="리포트 종류"] {
+  position: relative;
+  z-index: 13;
+}
+.message {
+  position: absolute;
+  left: var(--padding-ios-x);
+  right: var(--padding-ios-x);
+  color: var(--color-text-inverse);
+}
