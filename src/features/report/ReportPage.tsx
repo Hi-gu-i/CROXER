@@ -50,10 +50,7 @@ export function ReportPage() {
       </header>
 
       <p className={styles.exampleNote}>
-        <strong>예시 리포트예요.</strong>{' '}
-        {ctx.roles.some((role) => role.time)
-          ? 'CROXER를 2주 동안 쓰면 이렇게 정리해 드려요. 역할 이름과 시간은 내가 정한 것이고, 숫자는 예시로 채웠어요.'
-          : 'CROXER를 2주 동안 쓰면 이렇게 정리해 드려요. 역할과 숫자는 예시로 채웠어요.'}
+        <strong>예시 리포트예요.</strong> 일간 · 주간 · 역할 탭을 모두 확인하고, 탭마다 나오는 질문에 답해 주세요.
       </p>
 
       <div className={styles.periodTabs} role="tablist" aria-label="리포트 종류">
