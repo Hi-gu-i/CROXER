@@ -531,9 +531,9 @@ export interface Ut2PlaceChoice {
 
 /** 후보마다 한 가지가 뛰어나다. A 가까움, B 비용, C 여유. 고른 우선순위에 맞는 후보를 추천한다 */
 const PLACE_PROFILES: readonly { id: Ut2PlaceOptionId; letter: string; distance: string; roomy: string; cost: string; bestAt: Ut2ChoosePriority }[] = [
-  { id: 'a', letter: 'A', distance: '350m', roomy: '2타임', cost: '1.2만원', bestAt: 'near' },
-  { id: 'b', letter: 'B', distance: '800m', roomy: '1타임', cost: '8천원', bestAt: 'cheap' },
-  { id: 'c', letter: 'C', distance: '1.2km', roomy: '4타임', cost: '1만원', bestAt: 'roomy' },
+  { id: 'a', letter: 'A', distance: '350m', roomy: '보통', cost: '1.2만원', bestAt: 'near' },
+  { id: 'b', letter: 'B', distance: '800m', roomy: '빠듯', cost: '8천원', bestAt: 'cheap' },
+  { id: 'c', letter: 'C', distance: '1.2km', roomy: '넉넉', cost: '1만원', bestAt: 'roomy' },
 ]
 
 /** 고르기 후보 세 개 */

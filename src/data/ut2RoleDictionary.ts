@@ -672,7 +672,7 @@ export const UT2_KIND_DEFAULTS: Record<Ut2RoleKind, Ut2KindDefaults> = {
   },
   // 엑셀 '종류 기본값'에 생활·돌봄 줄이 없어 AI가 쓴 초안. 엑셀에 줄을 더하면 그 값으로 바뀐다
   care: {
-    placeWord: '방문 장소',
+    placeWord: '장소',
     placeExample: '들를 곳',
     counterpart: '함께하는 분',
     reasons: ['예약 시간 변경', '다른 일정과 겹침', '개인 사정'],
