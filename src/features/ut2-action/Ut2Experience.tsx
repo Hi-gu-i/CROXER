@@ -116,10 +116,10 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
   const showTransition = !reportOpen && !showHome && position.screen === 'transition' && position.finishedCardId !== keptCardId
   const canGoHome = !showHome
   useEffect(() => {
-    if (showTransition) return
+    if (showTransition || taskIntro) return
     focusTarget.current?.focus({ preventScroll: true })
     if (focusTarget.current) focusTarget.current.scrollTop = 0
-  }, [position, showHome, showTransition, reportOpen])
+  }, [position, showHome, showTransition, reportOpen, taskIntro])
   let content: ReactNode = null
   let header = 'CROXER'
   let back: (() => void) | undefined

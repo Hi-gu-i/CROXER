@@ -2,7 +2,7 @@
   position: absolute;
   inset: 0;
   z-index: 12;
-  background: var(--color-blue-900);
+  background: var(--color-opacity-black-600);
   color: var(--color-text-inverse);
 }
 
@@ -30,22 +30,16 @@
 
 .message {
   align-self: center;
-  display: grid;
-  gap: var(--gap-300);
-  padding-bottom: 106px;
-}
-
-.eyebrow {
-  color: var(--color-blue-200);
-  font: var(--type-ios-body-accent-font);
+  padding: 0 var(--padding-100) 44px;
+  text-align: center;
 }
 
 .message h1 {
   margin: 0;
-  font-size: clamp(28px, 7vw, 36px);
+  font-size: clamp(20px, 5.5vw, 24px);
   font-weight: var(--font-weight-bold);
-  line-height: 1.35;
-  letter-spacing: -0.03em;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
   word-break: keep-all;
 }
 
