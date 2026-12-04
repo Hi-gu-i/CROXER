@@ -12,6 +12,7 @@
   background-color: var(--color-opacity-black-600);
   background-image: none;
 }
+.stage section { background: var(--color-surface-default); }
 .stage section [class*="_laneTitle"] {
   white-space: normal;
   overflow-wrap: anywhere;

@@ -83,8 +83,7 @@ function Transition({ finishedCardId, onKeep, onHome }: { finishedCardId: Ut2Car
 
 function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
   const input = getUt2BlockInput(cardId)
-  const result = getUt2Result(cardId)
-  if (!input || !result) return null
+  if (!input || !getUt2Result(cardId)) return null
   return <section className={styles.actionShell} aria-label="완료한 액션">
     <div className={styles.actionScroll}>
       <div className={styles.actionBody}>
@@ -97,7 +96,6 @@ function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
             <span>{labelFor(input.card.action)}</span>
           </div>
         </div>
-        <Ut2ResultLine roleId={input.role.id} roleName={input.role.name} summary={result.summary} />
       </div>
     </div>
   </section>
