@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SurveyEntry, Ut2Survey } from '../ut2-survey'
 import { DAY_SLOTS } from './daySlots'
 import { ReportSlotCard } from './ReportSlotCard'
 import { pickSlots, useReportContext } from './reportContext'
@@ -26,15 +27,26 @@ const isReview = () => new URLSearchParams(window.location.search).get('review')
  * 참가자에게는 세 탭을 합쳐 4자리만 보이고(pickSlots, 탭마다 1~2자리), 번호와 A/B 표시는 보이지 않는다.
  * 숫자는 가상 데이터라 맨 위에 '예시 리포트' 안내를 둔다. 2차는 역할 이름·활동·시각을 참가자가 고른 값으로 채운다.
  * 팀 검토는 주소에 `review=1`을 붙인다. 모든 자리가 보이고, 참가자에게 보이는 자리에 표시가 붙는다.
+ * 참가자 화면 맨 아래에는 마무리 설문 입구(ut2-survey)가 있고, 세 탭을 모두 열어 봐야 설문을 시작할 수 있다.
  */
 export function ReportPage() {
   const ctx = useReportContext()
   const [period, setPeriod] = useState<ReportKind>('day')
   const [review] = useState(isReview)
   const [showBoth, setShowBoth] = useState(false)
+  // 마무리 설문: 세 탭을 모두 열어 봐야 맨 아래 설문 입구가 열린다
+  const [visited, setVisited] = useState<ReadonlySet<ReportKind>>(() => new Set(['day']))
+  const [surveyOpen, setSurveyOpen] = useState(false)
   const current = periods.find((item) => item.id === period) ?? periods[0]
   const shown = pickSlots(ctx, period, SLOTS[period])
   const slots = review ? SLOTS[period] : shown
+
+  function openPeriod(next: ReportKind) {
+    setPeriod(next)
+    setVisited((current) => (current.has(next) ? current : new Set([...current, next])))
+  }
+
+  if (surveyOpen) return <Ut2Survey ctx={ctx} onClose={() => setSurveyOpen(false)} />
 
   return (
     <section className={styles.page} aria-labelledby="report-title">
@@ -64,7 +76,7 @@ export function ReportPage() {
             role="tab"
             aria-selected={period === item.id}
             className={styles.periodTab}
-            onClick={() => setPeriod(item.id)}
+            onClick={() => openPeriod(item.id)}
           >
             {item.label}
           </button>
@@ -86,6 +98,8 @@ export function ReportPage() {
           <ReportSlotCard key={slot.id} slot={slot} ctx={ctx} review={review} shown={shown.includes(slot)} showBoth={review && showBoth} />
         ))}
       </div>
+
+      {!review && <SurveyEntry visited={visited} onStart={() => setSurveyOpen(true)} />}
     </section>
   )
 }
