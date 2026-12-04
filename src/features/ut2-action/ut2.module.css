@@ -1,0 +1,122 @@
+.shell[data-ut2-frame]:not([data-ut2-home]) { background: var(--color-bg-subtle); }
+.previewStage.previewStage { min-height: 0; }
+.shell.previewFrame {
+  max-width: var(--frame-width);
+  height: var(--frame-height);
+}
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--padding-200) var(--padding-400) var(--padding-600);
+  scrollbar-width: thin;
+  color: var(--color-text-primary);
+  font: var(--type-ios-body-medium-font);
+  letter-spacing: var(--type-ios-body-medium-tracking);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.page:focus { outline: none; }
+.row, .actionLabel { display: flex; align-items: center; gap: var(--gap-150); }
+.row { justify-content: space-between; }
+.actionLabel svg { flex-shrink: 0; color: var(--color-icon-brand); }
+.page .nav { min-height: var(--gap-700); padding: var(--padding-100) var(--padding-150); background: var(--color-surface-default); }
+.body, .fields, .group, .intro, .stepBlock { display: grid; gap: var(--gap-300); }
+.body { gap: var(--gap-400); }
+.intro { gap: var(--gap-100); }
+.page h1, .page h2, .page p { margin: 0; }
+.page h1 { font: var(--type-ios-title-medium-font); letter-spacing: var(--type-ios-title-medium-tracking); }
+.page h2 { font: var(--type-ios-body-strong-font); letter-spacing: var(--type-ios-body-strong-tracking); }
+.intro p, .eyebrow, .page small { color: var(--color-text-secondary); }
+.eyebrow, .page h2.eyebrow, .stepBlock { font: var(--type-ios-body-accent-font); letter-spacing: var(--type-ios-body-accent-tracking); }
+.page small { font: var(--type-ios-body-small-font); }
+.choices { display: flex; flex-wrap: wrap; gap: var(--gap-100); }
+.page .choice { min-height: var(--gap-800); padding: var(--padding-100) var(--padding-300); font: var(--type-ios-body-accent-font); }
+.roleTag { white-space: normal; }
+.actionLabel { font: var(--type-ios-body-accent-font); }
+.heroIcon { width: fit-content; display: inline-flex; padding: var(--padding-200); border-radius: var(--radius-card-sm); color: var(--color-icon-brand); background: var(--color-bg-brand-subtle); }
+.field { display: grid; gap: var(--gap-100); font: var(--type-ios-body-accent-font); }
+.field input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+.field input, .field select {
+  width: 100%; min-width: 0; min-height: var(--gap-800);
+  padding: var(--padding-200) var(--padding-300);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-150);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-primary);
+  font: var(--type-ios-body-medium-font);
+}
+.selectControl {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.selectControl > select {
+  appearance: none;
+  padding-inline-start: var(--padding-control-x);
+  padding-inline-end: calc(2 * var(--padding-control-x) + var(--gap-md));
+}
+.selectChevron {
+  position: absolute;
+  inset-inline-end: var(--padding-control-x);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-text-primary);
+}
+.group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.group legend { padding: 0; margin-block-end: var(--gap-150); }
+.page :is(button, input, select):focus-visible { outline: 2px solid var(--color-text-brand); outline-offset: 2px; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--gap-100); }
+.steps span { height: var(--gap-050); border-radius: var(--radius-control); background: var(--color-border-default); }
+.steps span[data-filled=true] { background: var(--color-bg-brand); }
+.stepBlock { gap: var(--gap-100); color: var(--color-text-secondary); }
+.error { color: var(--color-text-primary); background: var(--color-bg-brand-subtle); padding: var(--padding-200); border-radius: var(--radius-card-sm); }
+
+
+/* An action has one scroll region and one persistent footer. Match the 343px block sheet. */
+.actionViewport {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.actionViewport:focus { outline: none; }
+.actionShell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.actionShell[hidden] { display: none; }
+.actionScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: var(--padding-300) var(--padding-300) var(--padding-400);
+}
+.actionBody {
+  width: min(100%, 343px);
+  display: grid;
+  align-content: start;
+  gap: var(--gap-300);
+  margin-inline: auto;
+}
+.actionContext {
+  display: grid;
+  gap: var(--gap-100);
+  padding: 0 0 var(--padding-300);
+  border-bottom: 1px solid var(--color-border-default);
+}
+.actionProgress, .actionContextLine {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: var(--type-ios-caption-large-font);
+}

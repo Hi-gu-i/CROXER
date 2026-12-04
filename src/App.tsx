@@ -1,3 +1,4 @@
+import Ut2Experience from './features/ut2-action/Ut2Experience'
 import { useEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from 'react'
 import styles from './app.module.css'
 import { IconHome, IconReport, IconSchedule, IconSet } from './icons'
@@ -78,6 +79,13 @@ const activityScreens: Partial<Record<ActivityId, ComponentType<ActivityScreenPr
 }
 
 export default function App() {
+  // The second-round UT can be reviewed without replacing the existing app.
+  return new URLSearchParams(window.location.search).get('ut') === '2'
+    ? <Ut2Experience />
+    : <ExistingApp />
+}
+
+function ExistingApp() {
   useUtSession()
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const [switchTargetId, setSwitchTargetId] = useState<ActivityId | null>(null)

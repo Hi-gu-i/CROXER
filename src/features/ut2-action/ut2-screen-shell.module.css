@@ -1,0 +1,58 @@
+.frame {
+  /* UT1 ResearchActivityPage footer: 16px top, x and bottom. */
+  --ut2-footer-inline: var(--padding-ios-x);
+  --ut2-footer-top: var(--padding-300);
+  --ut2-footer-bottom: var(--padding-ios-x);
+  --ut2-footer-button-height: 58px;
+}
+.footer {
+  flex: none;
+  padding: var(--ut2-footer-top) var(--ut2-footer-inline) var(--ut2-footer-bottom);
+  background: var(--color-bg-subtle);
+}
+.footer > button { display: flex; }
+/* Jiyu's existing schedule/arrange remain responsible for all behavior.
+   Both render the briefing-style sticky footer as the last div of their section. */
+.schedulePane {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.schedulePane > section { box-sizing: border-box; width: 100%; }
+.schedulePane > section > div:last-child {
+  flex: none;
+  margin-inline: calc(-1 * var(--padding-ios-x));
+  padding: var(--ut2-footer-top) var(--ut2-footer-inline) var(--ut2-footer-bottom);
+  z-index: 2;
+}
+.schedulePane > section > div:last-child > button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--ut2-footer-button-height);
+  padding: var(--padding-300);
+  background: var(--color-bg-brand);
+  color: var(--color-text-inverse);
+}
+.schedulePane > section > div:last-child > button:hover:not(:disabled) { background: var(--color-brand-pressed); }
+.schedulePane > section > div:last-child > button:disabled { opacity: .4; cursor: not-allowed; }
+
+.staticRole {
+  max-width: calc(100% - (var(--gap-800) + var(--padding-ios-x)) * 2 - var(--gap-200));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+}
+.staticCapsule {
+  cursor: default;
+  padding-inline: var(--padding-card-md);
+  text-align: center;
+}
+.staticCapsule > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

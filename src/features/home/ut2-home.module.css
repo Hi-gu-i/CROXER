@@ -1,0 +1,43 @@
+.frame[data-ut2-home] {
+  background:
+    linear-gradient(to bottom, transparent 16%, var(--color-bg-subtle) 70%),
+    url('./assets/croxer-home-background.webp') center top / 100% auto no-repeat,
+    var(--color-bg-subtle);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--gap-sm) var(--padding-ios-x)
+    var(--gap-lg);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.scroll:focus { outline: none; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-xs);
+  min-block-size: var(--gap-800);
+  color: var(--color-text-primary);
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+}
+.brand svg { flex: none; color: var(--color-icon-brand); }
+
+.hero { margin-inline: var(--gap-xs); }
+.hero > .featured { box-shadow: none; }
+
+.wave {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--gap-800);
+  margin-block: calc(-1 * var(--gap-sm));
+  overflow: visible;
+  color: var(--color-opacity-white-600);
+}
+.wave path { fill: none; stroke: currentColor; stroke-width: 4px; stroke-linecap: round; }
