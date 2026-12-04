@@ -92,13 +92,21 @@ export function pickVariant(seed: string, slotId: string): 'A' | 'B' {
   return hashOf(`${seed}:${slotId}`) % 2 === 0 ? 'A' : 'B'
 }
 
+/** 리포트 탭. 참가자에게는 세 탭을 합쳐 REPORT_SLOT_TOTAL자리가 보인다 */
+const REPORT_KINDS = ['day', 'week', 'role']
+const REPORT_SLOT_TOTAL = 4
+
 /**
- * 탭마다 참가자에게 보여줄 자리 1~2개. 참가자 기준값과 역할 활동 이름으로 고르므로
- * 활동이 다르면 다른 자리가, 같은 참가자가 다시 들어오면 같은 자리가 나온다. 순서는 원래 자리 순서를 지킨다.
+ * 탭마다 참가자에게 보여줄 자리. 세 탭에 한 자리씩 주고, 남는 한 자리는 무작위로 고른 탭 하나에 더 줘서
+ * 일간·주간·역할을 합쳐 늘 4자리가 보인다(예: 1·2·1, 2·1·1).
+ * 참가자 기준값과 역할 활동 이름으로 고르므로 활동이 다르면 다른 자리가, 같은 참가자가 다시 들어오면 같은 자리가 나온다.
+ * 순서는 원래 자리 순서를 지킨다.
  */
 export function pickSlots<T extends { id: string }>(ctx: ReportContext, kind: string, slots: T[]): T[] {
   const key = `${ctx.seed}:${ctx.roles.map((role) => role.activity).join('|')}`
-  const count = Math.min(slots.length, 1 + (hashOf(`${key}:${kind}:count`) % 2))
+  const extraKind = REPORT_KINDS[hashOf(`${key}:extra`) % REPORT_KINDS.length]
+  const perTab = Math.floor(REPORT_SLOT_TOTAL / REPORT_KINDS.length)
+  const count = Math.min(slots.length, perTab + (kind === extraKind ? REPORT_SLOT_TOTAL - perTab * REPORT_KINDS.length : 0))
   const chosen = new Set(
     slots
       .map((slot) => ({ id: slot.id, rank: hashOf(`${key}:${slot.id}`) }))
