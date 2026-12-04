@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tagUt2Analytics } from '../../data/ut2Analytics'
 import { SurveyEntry, Ut2Survey } from '../ut2-survey'
 import { DAY_SLOTS } from './daySlots'
 import { ReportSlotCard } from './ReportSlotCard'
@@ -41,7 +42,11 @@ export function ReportPage() {
   const shown = pickSlots(ctx, period, SLOTS[period])
   const slots = review ? SLOTS[period] : shown
 
-  const answer = (slotId: string, value: string) => setAnswers((current) => ({ ...current, [slotId]: value }))
+  // 고른 답은 Clarity 태그 rq_자리번호로도 남긴다(기록이 꺼져 있으면 남기지 않음)
+  const answer = (slotId: string, value: string) => {
+    setAnswers((current) => ({ ...current, [slotId]: value }))
+    tagUt2Analytics(`rq_${slotId}`, value)
+  }
 
   if (surveyOpen) return <Ut2Survey ctx={ctx} />
 

@@ -169,3 +169,44 @@
   color: var(--color-text-secondary);
   word-break: keep-all;
 }
+
+/* 마친 화면의 답 요약: 캡처로 답을 남길 수 있게 한 화면에 모은다 */
+.summary {
+  display: grid;
+  gap: var(--gap-150);
+  padding: var(--padding-300);
+  border-radius: var(--radius-card-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+}
+
+.summaryTitle {
+  margin: 0;
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+  color: var(--color-text-primary);
+}
+
+.summaryList {
+  display: grid;
+  gap: var(--gap-100);
+  margin: 0;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-200);
+  font: var(--type-ios-body-small-font);
+  letter-spacing: var(--type-ios-body-small-tracking);
+}
+
+.summaryRow dt {
+  color: var(--color-text-secondary);
+}
+
+.summaryRow dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  text-align: right;
+}

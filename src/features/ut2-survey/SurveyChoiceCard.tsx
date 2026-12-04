@@ -2,8 +2,8 @@ import { useId, type ReactNode } from 'react'
 import styles from './ut2-survey.module.css'
 
 interface SurveyChoiceCardProps {
-  /** 카드 이름표. 'A' 또는 'B' */
-  letter: 'A' | 'B'
+  /** 카드 이름표. 화면에 놓인 순서(A·B 또는 1·2) */
+  mark: string
   selected: boolean
   onSelect: () => void
   title: string
@@ -18,7 +18,7 @@ interface SurveyChoiceCardProps {
  * 러닝 코스 선택 카드(CourseSelectCard)의 체크 아이콘·간격을 따르고, 배경색은 두 카드가 같다.
  * 한 묶음 안에서 하나만 고르므로 radio 역할을 쓴다. 묶음(radiogroup)은 화면이 감싼다.
  */
-export function SurveyChoiceCard({ letter, selected, onSelect, title, body, children }: SurveyChoiceCardProps) {
+export function SurveyChoiceCard({ mark, selected, onSelect, title, body, children }: SurveyChoiceCardProps) {
   const titleId = useId()
   return (
     <button
@@ -32,7 +32,7 @@ export function SurveyChoiceCard({ letter, selected, onSelect, title, body, chil
     >
       <span className={styles.choiceHead}>
         <CheckMark selected={selected} />
-        <span className={styles.choiceLetter}>{letter}</span>
+        <span className={styles.choiceLetter}>{mark}</span>
       </span>
       <span id={titleId} className={styles.choiceTitle}>
         {title}
