@@ -6,6 +6,7 @@ import { Button, Card } from '../../components'
 import { IconDown } from '../../icons'
 import { ActionIcon, Choice, RoleBadge, Steps } from '../ut2-action/Ut2Design'
 import styles from '../ut2-action/ut2.module.css'
+import { Ut2TimeField } from './Ut2TimeField'
 import { Ut2FixedFooter } from '../ut2-action/Ut2ScreenShell'
 
 const steps: Ut2OnboardingStep[] = ['roleA', 'roleB', 'actions', 'conditions']
@@ -71,10 +72,11 @@ function RoleForm({ id, next }: { id: Ut2RoleId; next: Ut2OnboardingStep }) {
       <label className={styles.field}>활동 이름 <small>{UT2_TEXT_LIMITS.activityName}자 이내 · 수정 가능</small>
         <input value={draft.activityName} onBlur={() => setTouched(true)} onChange={e => { setCustom(true); setDraft({ ...draft, activityName: e.target.value }) }} />
       </label>
-      <label className={styles.field}>활동 시각
-        {/* 임시: 데이터 형식(time 'HH:MM')에 맞춘 기본 시간 칸. 민선 님 휠 UI로 바뀔 자리(이슈 #167) */}
-        <input type="time" step={60} required value={draft.time} onBlur={() => setTouched(true)} onChange={e => { setTouched(true); setDraft({ ...draft, time: e.target.value }) }} />
-      </label>
+      <div className={styles.field}>
+        <span>활동 시각</span>
+        <Ut2TimeField value={draft.time} invalid={issues.some(issue => issue.field === 'time')}
+          onChange={time => { setTouched(true); setDraft(current => ({ ...current, time })) }} />
+      </div>
       <label className={styles.field}>함께하는 사람 <small>선택 · {UT2_TEXT_LIMITS.companionName}자 이내</small>
         <input value={draft.companionName ?? ''} onChange={e => setDraft({ ...draft, companionName: e.target.value })} />
       </label>
