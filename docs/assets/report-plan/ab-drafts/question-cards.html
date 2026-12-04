@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CROXER 리포트 · 질문 카드(재는 장치) 시안</title><style>
+body{margin:0;background:#f8f9fa;font-family:"Wanted Sans",Pretendard,"Apple SD Gothic Neo",sans-serif;color:#202731}
+main{max-width:1120px;margin:0 auto;padding:40px 24px 80px} .eyebrow{color:#5165fe;font-size:13px;font-weight:700} h1{margin:6px 0 8px;font-size:26px}
+.lead{color:#47505c;font-size:14px;line-height:1.6;margin:0 0 6px}
+.dev{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 10px} .dev div{background:#fff;border:1px solid #dae0e5;border-radius:12px;padding:12px;font-size:12.5px;color:#47505c;line-height:1.5}
+.dev b{display:block;color:#202731;font-size:14px;margin-bottom:4px}
+.flow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 6px;font-size:12px} .flow span{background:#ecf0f3;border-radius:999px;padding:5px 12px;font-weight:700} .flow span.hl{background:#5165fe;color:#fff} .flow i{color:#838c97;font-style:normal}
+.how{background:#fff;border:1px solid #dae0e5;border-radius:12px;padding:14px 16px;margin-top:12px;font-size:13px;color:#47505c;line-height:1.6} .how b{color:#202731}
+section{margin-top:36px} .rh{display:flex;gap:12px;align-items:center;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.rc{color:#fff;font-weight:800;border-radius:9px;width:32px;height:32px;display:grid;place-items:center} .rh h2{margin:0;font-size:19px} .rh small{font-size:13px;margin-left:6px} .cnt{color:#838c97}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #dae0e5;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center} .num{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:13px;background:#202731;color:#fff;border-radius:6px;padding:3px 8px}
+.kind{margin-left:auto;font-size:11px;color:#626c79;background:#ecf0f3;border-radius:999px;padding:2px 8px}
+h3{margin:2px 0 0;font-size:16px} .meta{display:flex;gap:6px;font-size:11px;color:#838c97;font-weight:700} .meta .g{color:#5165fe}
+.phone{border:1.5px solid #202731;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.why{font-size:11.5px;color:#626c79;background:#f1f4f6;border-radius:8px;padding:6px 8px} .why b,.chg b,.again b{margin-right:2px}
+.ask{font-size:13.5px;font-weight:700;line-height:1.4;margin:2px 0}
+.opt{display:flex;gap:8px;align-items:center;border:1px solid #dae0e5;border-radius:9px;padding:7px 9px;font-size:12px}
+.rd{width:12px;height:12px;border-radius:50%;border:1.5px solid #bfc8d0;flex:none} .opt.on{border-color:#5165fe;background:#f3f6ff;font-weight:700} .opt.on .rd{border:4px solid #5165fe}
+.chg{font-size:11.5px;color:#168673;background:#e7f6f5;border-radius:8px;padding:6px 8px;font-weight:700}
+.again{font-size:11px;color:#47505c;border:1px dashed #bfc8d0;border-radius:8px;padding:6px 8px}
+.sec{font-size:12px;color:#47505c;line-height:1.5} .lab{display:block;font-size:10.5px;color:#838c97;font-weight:700;margin-bottom:1px}
+.miss{background:#fde2e4;border-radius:8px;padding:6px 8px;color:#a9040b} .miss .lab{color:#d0293c} .ut{color:#3224e1}
+</style></head><body><main>
+<div class="eyebrow">CROXER · 리포트 개편 · 질문 카드(재는 장치) 시안</div>
+<h1>일간 · 주간 · 역할 질문 카드</h1>
+<p class="lead">06·06-2 예시를 바탕으로, 리포트별 그래프 후보(D·W·R 번호)와 이어지게 다시 짰다. 카드마다 연결된 그래프 번호가 있어, 그래프를 고르면 짝이 되는 질문도 같이 고를 수 있다. 데이터·문구는 가상.</p>
+<p class="lead">번호 = <b>리포트-Q번호</b> (D-Q1, W-Q1, R-Q1 …). 시즌 S카드는 역할 리포트에 맞춰 R카드로 바꿨다.</p>
+<div class="dev"><div><b>① 근거 먼저</b>왜 묻는지 한 줄. 숫자와 기간으로만.</div><div><b>② 선택지 세 가지</b>받기 · 내 방식으로 고치기 · 안 하기</div><div><b>③ 답하면 바로 변화</b>무엇이 바뀌는지 초록 상자로 즉시</div><div><b>④ 결과를 다시 보여줌</b>다음 날·다음 주·역할 리포트에서 결과를 다시 묻는다</div></div>
+<div class="flow"><span>질문</span><i>→</i><span>사용자 선택</span><i>→</i><span>프로필 반영</span><i>→</i><span class="hl">다음 제안이 바뀜</span><i>→</i><span>결과 확인 질문</span></div>
+<div class="how"><b>어떻게 재나 (제안)</b> · 카드마다 세 겹으로 잰다. <b>① 자동 기록</b>: 선택·고치기·되돌리기를 로그 이벤트(ai_accept · ai_edit · ai_reject · ai_undo · reason_tag)로 남긴다. <b>② 이해 확인</b>: '답하면 무엇이 바뀔까요?'를 UT 중 묻고, 실제 바뀐 내용과 맞는지 정답률로 본다. <b>③ 체감</b>: 세션 끝에 '나에게 맞춰졌다'를 5점으로. 빨간 칸(못 읽었다는 신호)이 관찰되면 그 카드의 근거 문장이나 ③ 변화 문구를 고친다.</div>
+<section><div class="rh" style="background:#e7f6f5"><span class="rc" style="background:#168673">D</span><h2>일간 <small style="color:#168673">처리</small> <small class="cnt">카드 7개</small></h2></div><div class="grid"><div class="card"><div class="top"><span class="num">D-Q1</span><span class="kind">단일 선택 + 함정</span></div>
+<h3>제안 받기</h3><div class="meta"><span>집중 시간대</span><span class="g">그래프 D-01-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 21–23시에 시작한 일은 86% 끝냈어요</div><div class="ask">기획서, 오늘 21시로 옮길까요?</div><div class="opt"><span class="rd"></span>이대로 옮기기</div><div class="opt on"><span class="rd"></span>다른 시간으로</div><div class="opt"><span class="rd"></span>이번엔 안 옮기기</div>
+<div class="chg"><b>③</b> 고르신 22시는 다음 제안의 기본 시간이 돼요</div><div class="again"><b>④</b> 내일 리포트: &#x27;어제 22시로 옮긴 기획서, 끝냈어요&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>제안을 받을지 내가 고른다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>근거를 안 보고 &#x27;이대로&#x27;만 누름</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>ai_accept · ai_edit · ai_reject 비율, 근거 펼침 여부</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“왜 그 시간을 고르셨어요?”</div></div><div class="card"><div class="top"><span class="num">D-Q2</span><span class="kind">값 고치기</span></div>
+<h3>시간 여유 정하기</h3><div class="meta"><span>소요 시간 배수</span><span class="g">그래프 D-04-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 편집은 계획보다 1.4배 걸려요</div><div class="ask">내일 편집, 얼마나 더 잡을까요?</div><div class="opt"><span class="rd"></span>+0분</div><div class="opt"><span class="rd"></span>+15분 추천</div><div class="opt on"><span class="rd"></span>+30분</div><div class="opt"><span class="rd"></span>+45분</div>
+<div class="chg"><b>③</b> 앞으로 편집은 +30분으로 잡을게요</div><div class="again"><b>④</b> 다음 주: &#x27;+30분 잡은 편집 4번 중 4번 시간 안에 끝냈어요&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>추천값을 내 값으로 바꿀 수 있다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>추천만 누르고 다른 값이 있는지 모름</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>추천 외 선택률 · 고친 값</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“추천 말고 다른 값을 고를 수 있다는 걸 아셨나요?”</div></div><div class="card"><div class="top"><span class="num">D-Q3</span><span class="kind">한 탭 평가</span></div>
+<h3>어제 제안 평가</h3><div class="meta"><span>개입 수용 방식</span><span class="g">그래프 D-09-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 예상 완료율 80% → 실제 100%</div><div class="ask">어제 옮긴 편집, 도움이 됐나요?</div><div class="opt on"><span class="rd"></span>도움 됐어요</div><div class="opt"><span class="rd"></span>시간이 안 맞았어요</div><div class="opt"><span class="rd"></span>안 옮기는 게 나았어요</div>
+<div class="chg"><b>③</b> 비슷한 제안을 더 자주 드릴게요</div><div class="again"><b>④</b> 주간: &#x27;도움 됐다고 한 제안 유형&#x27; 목록</div></div>
+<div class="sec"><span class="lab">재는 것</span>내 평가가 다음 제안을 바꾼다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>평가하고 나서 무엇이 바뀌는지 모름</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>응답률 · 다음 제안 예측 정답률</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“이 답을 하면 무엇이 바뀔 것 같아요?”</div></div><div class="card"><div class="top"><span class="num">D-Q4</span><span class="kind">5칸 배터리</span></div>
+<h3>에너지 체크인</h3><div class="meta"><span>부하 회복 패턴</span><span class="g">그래프 D-03-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 오늘은 평소의 1.6배 바빴어요</div><div class="ask">오늘 에너지, 몇 칸 남았어요?</div><div class="opt on"><span class="rd"></span>■■□□□  2칸</div>
+<div class="chg"><b>③</b> 2칸이면 내일 오전엔 가벼운 일부터 제안할게요</div><div class="again"><b>④</b> 내일 일간: &#x27;오전을 가볍게 둔 날, 완료율 +18%p&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>내 상태를 알려주면 다음 날 제안이 달라진다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>매번 같은 칸만 누름 · 내일 제안과 연결 못 함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>응답률 · 응답 분포 · 다음 날 제안 변화 인지</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“어제 체크인과 오늘 오전 일정이 관련 있어 보이나요?”</div></div><div class="card"><div class="top"><span class="num">D-Q5</span><span class="kind">단일 선택</span></div>
+<h3>보호 활동 확인</h3><div class="meta"><span>보호 활동</span><span class="g">그래프 D-07-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 4번 겹쳐도 한 번도 안 미루셨어요</div><div class="ask">크루 모임, 앞으로 자동으로 옮기지 않을까요?</div><div class="opt on"><span class="rd"></span>고정으로 두기</div><div class="opt"><span class="rd"></span>상황에 따라 달라요</div><div class="opt"><span class="rd"></span>아니에요</div>
+<div class="chg"><b>③</b> CROXER는 크루 모임을 옮기지 않아요</div><div class="again"><b>④</b> 겹칠 때: &#x27;크루 모임은 그대로, 리서치만 옮겼어요&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>CROXER가 건드리지 않을 일정을 내가 정할 수 있다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>고정했는데도 CROXER가 옮길 수 있다고 생각함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>응답률 · 고정 후 되돌리기(ai_undo)</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“고정하면 어떻게 될 것 같아요?”</div></div><div class="card"><div class="top"><span class="num">D-Q6</span><span class="kind">받기 · 고치기 · 그대로</span></div>
+<h3>날씨 대체안</h3><div class="meta"><span>날씨 민감도</span><span class="g">그래프 D-08-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 비 오는 날 러닝은 4번 모두 바꾸셨어요</div><div class="ask">19시 비 80%예요. 러닝을 실내 트랙으로 바꿀까요?</div><div class="opt on"><span class="rd"></span>받기</div><div class="opt"><span class="rd"></span>고치기</div><div class="opt"><span class="rd"></span>그대로</div>
+<div class="chg"><b>③</b> 비 예보가 뜨면 실내 대체안을 먼저 준비할게요</div><div class="again"><b>④</b> 역할 리포트: 러닝 크루장 · 대체안 수락 추이</div></div>
+<div class="sec"><span class="lab">재는 것</span>민감한 활동만 골라 대체안을 준다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>모든 일정이 날씨로 바뀐다고 생각함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>수락률 · &#x27;고치기&#x27; 후 장소 변경 내용</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“왜 러닝만 바꾸자고 했을까요?”</div></div><div class="card"><div class="top"><span class="num">D-Q7</span><span class="kind">단일 선택</span></div>
+<h3>연쇄 미리 막기</h3><div class="meta"><span>활동 연쇄</span><span class="g">그래프 D-06-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 회의가 늘어난 다음 날, 편집이 3번 모두 밀렸어요</div><div class="ask">회의가 1시간 늘었어요. 내일 오전 편집을 오후로 옮겨둘까요?</div><div class="opt"><span class="rd"></span>미리 옮기기</div><div class="opt on"><span class="rd"></span>내일 보고 정할게요</div><div class="opt"><span class="rd"></span>그대로 두기</div>
+<div class="chg"><b>③</b> 내일 아침에 한 번 더 물어볼게요</div><div class="again"><b>④</b> 내일 일간: &#x27;편집은 계획대로 했어요 / 밀렸어요&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>한 일이 밀리면 다른 일도 밀린다는 연결을 이해하는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>왜 오늘 일과 내일 일을 같이 묻는지 모름</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>선택 분포 · 다음 날 실제 지연 여부</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“회의랑 편집이 무슨 관계라고 생각하세요?”</div></div></div></section><section><div class="rh" style="background:#d7e1ff"><span class="rc" style="background:#3224e1">W</span><h2>주간 <small style="color:#3224e1">해석</small> <small class="cnt">카드 6개</small></h2></div><div class="grid"><div class="card"><div class="top"><span class="num">W-Q1</span><span class="kind">확인 · 수정</span></div>
+<h3>패턴 확인</h3><div class="meta"><span>활동 연쇄</span><span class="g">그래프 W-06-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 이번 주 2번, 지난주 1번</div><div class="ask">회의가 늘어진 다음 날, 편집 → 리서치가 줄줄이 밀렸어요. 맞나요?</div><div class="opt on"><span class="rd"></span>맞아요</div><div class="opt"><span class="rd"></span>가끔만 그래요</div><div class="opt"><span class="rd"></span>아니에요</div>
+<div class="chg"><b>③</b> 회의가 늘어나면 다음 날 일정을 미리 옮기자고 할게요</div><div class="again"><b>④</b> 다음 주: &#x27;미리 옮긴 날, 편집 지연 0번&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>패턴을 확인하면 다음 주에 무엇이 바뀌는지 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>&#x27;맞아요&#x27;를 눌렀지만 뭐가 바뀌는지 설명 못 함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>&#x27;맞아요&#x27; 비율 · 변화 예측 정답률</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“맞아요를 누르면 다음 주에 뭐가 달라질까요?”</div></div><div class="card"><div class="top"><span class="num">W-Q2</span><span class="kind">확인 · 다른 이유</span></div>
+<h3>지연 원인 확인</h3><div class="meta"><span>지연 유형</span><span class="g">그래프 W-06-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 태그는 &#x27;겹침&#x27;인데, 기록은 1.4배 늘어났어요</div><div class="ask">목요일 지연은 &#x27;계획보다 오래 걸려서&#x27;로 보여요. 맞나요?</div><div class="opt"><span class="rd"></span>맞아요, 오래 걸렸어요</div><div class="opt on"><span class="rd"></span>겹쳐서였어요</div><div class="opt"><span class="rd"></span>다른 이유</div>
+<div class="chg"><b>③</b> &#x27;겹침&#x27;으로 고칠게요. 목요일 겹침을 먼저 살펴볼게요</div><div class="again"><b>④</b> 다음 주 도넛: 충돌형 비율 변화</div></div>
+<div class="sec"><span class="lab">재는 것</span>CROXER가 원인을 잘못 읽으면 내가 고칠 수 있는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>태그와 기록이 다르다는 말을 오류로 받아들임</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>태그·로그 불일치 응답률 · 수정 방향</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“CROXER가 틀렸을 때 어떻게 하셨어요?”</div></div><div class="card"><div class="top"><span class="num">W-Q3</span><span class="kind">확인</span></div>
+<h3>변화 감지 확인</h3><div class="meta"><span>집중 시간대</span><span class="g">그래프 W-01-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 최근 2주 21–23시 완료율 86%</div><div class="ask">집중 시간이 19시대 → 21시대로 옮겨간 것 같아요</div><div class="opt on"><span class="rd"></span>맞아요, 옮겨갔어요</div><div class="opt"><span class="rd"></span>아직 모르겠어요</div><div class="opt"><span class="rd"></span>예전이 맞아요</div>
+<div class="chg"><b>③</b> 이제 21시대를 기준으로 제안할게요</div><div class="again"><b>④</b> 일간: 남은 시간 칸의 추천 위치가 바뀜</div></div>
+<div class="sec"><span class="lab">재는 것</span>내 패턴이 바뀌면 CROXER도 따라 바뀐다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>한 번 정해진 패턴은 안 바뀐다고 생각함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>응답 · &#x27;모르겠어요&#x27; 비율 · 이후 추천 수락률</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“예전과 지금 추천이 달라진 걸 느끼셨어요?”</div></div><div class="card"><div class="top"><span class="num">W-Q4</span><span class="kind">제안별 3단계</span></div>
+<h3>제안 계속 받기</h3><div class="meta"><span>개입 수용 방식</span><span class="g">그래프 W-04-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 제안별 받은 횟수</div><div class="ask">이번 주 제안, 계속 받을까요?</div><div class="opt on"><span class="rd"></span>실내 운동 바꾸기 · 계속</div><div class="opt on"><span class="rd"></span>편집 +15분 · 계속</div><div class="opt on"><span class="rd"></span>기획서 쪼개기 · 그만</div>
+<div class="chg"><b>③</b> 기획서 쪼개기 제안은 멈출게요</div><div class="again"><b>④</b> 다음 주: 멈춘 제안 대신 줄어든 알림 수</div></div>
+<div class="sec"><span class="lab">재는 것</span>거절이 쌓이면 제안을 줄일 수 있다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>거절만 반복하고 &#x27;그만&#x27;을 못 찾음</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>제안별 조정률 · &#x27;그만&#x27;까지 걸린 시간</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“원하지 않는 제안은 어떻게 멈추실 거예요?”</div></div><div class="card"><div class="top"><span class="num">W-Q5</span><span class="kind">1주 실험</span></div>
+<h3>1주 실험</h3><div class="meta"><span>소요 시간 배수</span><span class="g">그래프 W-04-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 이번 주 편집에 3시간 20분 더 썼어요</div><div class="ask">다음 주 편집에 +15분 여유, 1주만 해볼까요?</div><div class="opt on"><span class="rd"></span>실험하기</div><div class="opt"><span class="rd"></span>다른 값으로</div><div class="opt"><span class="rd"></span>안 할래요</div>
+<div class="chg"><b>③</b> 다음 주 리포트에서 실험 전후를 비교해 보여드릴게요</div><div class="again"><b>④</b> 다음 주 주간: 실험 전후 계획 vs 실제 면적</div></div>
+<div class="sec"><span class="lab">재는 것</span>제안을 &#x27;시험해 보고 정할 수 있다&#x27;고 느끼는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>실험이 끝나도 원래대로 돌아간다는 걸 모름</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>실험 수락률 · 부담감(5점)</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“1주가 끝나면 어떻게 될 것 같아요?”</div></div><div class="card"><div class="top"><span class="num">W-Q6</span><span class="kind">미리보기 + 선택</span></div>
+<h3>다음 주 날씨 대비</h3><div class="meta"><span>날씨 민감도</span><span class="g">그래프 W-08-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 비 온 날 완료율이 22%p 낮았어요</div><div class="ask">다음 주 비 예보가 3일 있어요. 러닝 대체안을 미리 준비할까요?</div><div class="opt on"><span class="rd"></span>미리 준비</div><div class="opt"><span class="rd"></span>그날 물어봐 주세요</div><div class="opt"><span class="rd"></span>필요 없어요</div>
+<div class="chg"><b>③</b> 비 오는 날 아침에 대체안만 알려드릴게요</div><div class="again"><b>④</b> 다음 주 일간: 대체안 카드</div></div>
+<div class="sec"><span class="lab">재는 것</span>미리 정해두면 그날 덜 묻는다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>미리 준비와 그날 묻기의 차이를 모름</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>선택 분포 · 그날 알림 수</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“미리 준비하면 그날 무엇이 다를까요?”</div></div></div></section><section><div class="rh" style="background:#fbecb2"><span class="rc" style="background:#985907">R</span><h2>역할 <small style="color:#985907">역할별 패턴 · 고도화</small> <small class="cnt">카드 7개</small></h2></div><div class="grid"><div class="card"><div class="top"><span class="num">R-Q1</span><span class="kind">확인 · 수정</span></div>
+<h3>역할 패턴 확인</h3><div class="meta"><span>날씨 민감도 · 역할</span><span class="g">그래프 R-08-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 역할: 러닝 크루장 · 6주 기록</div><div class="ask">러닝 크루장일 때, 비가 오면 4번 모두 실내로 바꾸셨어요. 맞나요?</div><div class="opt on"><span class="rd"></span>맞아요</div><div class="opt"><span class="rd"></span>크루원이 원할 때만요</div><div class="opt"><span class="rd"></span>아니에요</div>
+<div class="chg"><b>③</b> 이 역할에서는 비 예보 때 대체안을 먼저 준비할게요</div><div class="again"><b>④</b> 역할 리포트: 이 패턴의 단계 &#x27;제안 → 위임&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>역할마다 패턴이 따로 있다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>모든 역할에 같은 규칙이 적용된다고 생각함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>역할별 &#x27;맞아요&#x27; 비율 · 수정 문구</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“이건 편집자일 때도 똑같을까요?”</div></div><div class="card"><div class="top"><span class="num">R-Q2</span><span class="kind">단계 넘기기</span></div>
+<h3>맡기기(위임)</h3><div class="meta"><span>고도화 근거</span><span class="g">그래프 R-00-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 제안 5번 중 4번 받으셨어요 · 신뢰도 0.77</div><div class="ask">&#x27;비 오는 날 러닝 → 실내&#x27;는 이제 CROXER가 먼저 처리할까요?</div><div class="opt on"><span class="rd"></span>맡길게요</div><div class="opt"><span class="rd"></span>알려주고 처리해요</div><div class="opt"><span class="rd"></span>계속 물어봐 주세요</div>
+<div class="chg"><b>③</b> 다음부터는 먼저 바꾸고 알려드려요. 24시간 안에 되돌릴 수 있어요</div><div class="again"><b>④</b> 역할 리포트: &#x27;CROXER가 처리한 일 3건 · 되돌린 일 0건&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>패턴이 쌓이면 다음 단계(위임)로 넘어간다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>맡기면 되돌릴 수 없다고 생각함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>승인·보류 비율 · 위임 후 되돌리기(ai_undo)</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“맡기면 무엇이 달라질 것 같아요?”</div></div><div class="card"><div class="top"><span class="num">R-Q3</span><span class="kind">항목별 확인</span></div>
+<h3>CROXER가 알게 된 나 (역할별)</h3><div class="meta"><span>프로필 전체</span><span class="g">그래프 R-01-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 역할: 교양 3조 팀장 · 4주 기록</div><div class="ask">교양 3조 팀장일 때 CROXER가 알게 된 것</div><div class="opt on"><span class="rd"></span>오전 9–12시에 집중이 잘 돼요 · 맞아요</div><div class="opt on"><span class="rd"></span>팀플 회의는 계획보다 1.4배 걸려요 · 맞아요</div><div class="opt on"><span class="rd"></span>목요일에 일이 몰려요 · 아니에요</div>
+<div class="chg"><b>③</b> &#x27;아니에요&#x27;인 항목은 이 역할 제안에 쓰지 않을게요</div><div class="again"><b>④</b> 역할 리포트: 고친 항목 표시 + 반영 날짜</div></div>
+<div class="sec"><span class="lab">재는 것</span>CROXER가 역할별로 나를 어떻게 보는지 확인하고 고칠 수 있는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>틀린 항목을 그대로 둠</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>수정·끄기 사용률 · &#x27;나에게 맞춰졌다&#x27; 체감(5점)</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“틀린 걸 보면 어떻게 하실 거예요?”</div></div><div class="card"><div class="top"><span class="num">R-Q4</span><span class="kind">단일 선택</span></div>
+<h3>역할 사이 연쇄</h3><div class="meta"><span>활동 연쇄 · 역할</span><span class="g">그래프 R-06-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 역할 사이 연쇄 3번</div><div class="ask">팀장 일(회의)이 편집 일을 3번 밀었어요. 회의 다음 날 편집은 오후에 둘까요?</div><div class="opt on"><span class="rd"></span>오후에 두기</div><div class="opt"><span class="rd"></span>회의 날만 조정</div><div class="opt"><span class="rd"></span>괜찮아요</div>
+<div class="chg"><b>③</b> 회의가 잡히면 다음 날 편집 블록을 오후로 제안할게요</div><div class="again"><b>④</b> 역할 연결망의 화살표가 얇아지는지</div></div>
+<div class="sec"><span class="lab">재는 것</span>한 역할의 일이 다른 역할에 영향을 준다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>역할을 서로 따로 노는 것으로 봄</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>선택 분포 · 이후 연쇄 횟수 변화</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“두 역할이 서로 영향을 준다고 느끼세요?”</div></div><div class="card"><div class="top"><span class="num">R-Q5</span><span class="kind">전후 비교</span></div>
+<h3>그때 vs 지금</h3><div class="meta"><span>개입 수용 방식</span><span class="g">그래프 R-09-2</span></div>
+<div class="phone"><div class="why"><b>①</b> 편집자 · 첫 주 &#x27;내일로 옮길까요?&#x27; → 지금 &#x27;내일 21시, +15분 잡을까요?&#x27;</div><div class="ask">첫 주와 지금, 어느 제안이 나에게 맞나요?</div><div class="opt on"><span class="rd"></span>지금이 더 맞아요</div><div class="opt"><span class="rd"></span>비슷해요</div><div class="opt"><span class="rd"></span>첫 주가 나았어요</div>
+<div class="chg"><b>③</b> 어떤 점이 나아졌는지 하나만 알려주세요 → 다음 제안에 반영</div><div class="again"><b>④</b> 역할 리포트: 수락률 상승 선 위에 내 답 표시</div></div>
+<div class="sec"><span class="lab">재는 것</span>CROXER가 나에게 맞춰졌다는 걸 직접 느끼는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>두 제안의 차이를 찾지 못함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>&#x27;지금이 더 맞다&#x27; 비율 · 차이 설명</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“어떤 점이 달라졌는지 말해 주실 수 있어요?”</div></div><div class="card"><div class="top"><span class="num">R-Q6</span><span class="kind">별점 3개</span></div>
+<h3>역할별 CROXER 성적표</h3><div class="meta"><span>고도화 근거</span><span class="g">그래프 R-09-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 역할별 수락률 92% · 86% · 78%</div><div class="ask">이번 달 CROXER, 역할마다 몇 점인가요?</div><div class="opt on"><span class="rd"></span>러닝 크루장 ★★★★★</div><div class="opt on"><span class="rd"></span>교양 3조 팀장 ★★★★</div><div class="opt on"><span class="rd"></span>편집자 ★★★</div>
+<div class="chg"><b>③</b> 점수가 낮은 편집자 역할은 다음 달 더 자주 확인할게요</div><div class="again"><b>④</b> 다음 달: 역할별 점수 변화</div></div>
+<div class="sec"><span class="lab">재는 것</span>내 평가가 역할별 CROXER 행동을 바꾼다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>모든 역할에 같은 점수를 줌</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>역할별 점수 차이 · 실제 수락률과의 차이</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“점수를 다르게 주신 이유가 있나요?”</div></div><div class="card"><div class="top"><span class="num">R-Q7</span><span class="kind">단일 선택</span></div>
+<h3>새 역할 시작</h3><div class="meta"><span>역할 추가</span><span class="g">그래프 R-00-1</span></div>
+<div class="phone"><div class="why"><b>①</b> 역할은 UT 중에도 늘어날 수 있어요</div><div class="ask">새 역할 &#x27;카페 알바&#x27;가 생겼어요. 무엇부터 배울까요?</div><div class="opt"><span class="rd"></span>집중 시간대</div><div class="opt on"><span class="rd"></span>다른 역할과 겹침</div><div class="opt"><span class="rd"></span>날씨 영향</div>
+<div class="chg"><b>③</b> 카페 알바와 다른 역할이 겹치는 패턴부터 관찰할게요(7일)</div><div class="again"><b>④</b> 역할 리포트: 새 역할 카드 &#x27;관찰 중 3/7일&#x27;</div></div>
+<div class="sec"><span class="lab">재는 것</span>새 역할도 처음엔 관찰부터 시작한다는 걸 아는가</div>
+<div class="sec miss"><span class="lab">못 읽었다는 신호</span>새 역할에도 바로 제안이 올 거라 기대함</div>
+<div class="sec"><span class="lab">측정 · 자동 기록</span>선택 분포 · 첫 패턴 확정까지 걸린 날짜</div>
+<div class="sec ut"><span class="lab">UT 확인 질문</span>“새 역할에서 CROXER가 언제부터 말할 것 같아요?”</div></div></div></section></main></body></html>
