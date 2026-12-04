@@ -1,5 +1,5 @@
 import { percent } from './chartTheme'
-import { topic } from './reportContext'
+import { object, topic } from './reportContext'
 import type { ReportSlot } from './reportSlotTypes'
 import { OVERVIEW, focusOf, DAYS, HOURS_BY_ROLE, EDITOR, roleAt, peakDayOf, dayTotals, mostEdited } from './roleData'
 import { OverviewCards, OverviewDots, EvidenceStairs, EvidencePyramid, FocusHeatmap, FocusClocks, RhythmRows, RhythmRadar, ShareBars, ShareArea, AcceptStacked, AcceptRings } from './RoleGraphs'
@@ -8,10 +8,11 @@ export const ROLE_SLOTS: ReportSlot[] = [
   {
     id: 'R-00.1',
     report: 'role',
-    title: '역할 개요',
-    content: (ctx) => `2주 기록 · ${ctx.roles.map((role, index) => `${role.name} ${percent(OVERVIEW[index].done, OVERVIEW[index].total)}%`).join(' · ')}`,
+    title: '역할별로 한눈에',
+    content: (ctx) =>
+      `지난 2주 동안 ${ctx.roles.map((role, index) => `${role.name} 일은 ${percent(OVERVIEW[index].done, OVERVIEW[index].total)}%`).join(', ')}를 끝냈어요`,
     questionCard: 'R-Q3',
-    question: (ctx) => `${ctx.roles[0].name}일 때 CROXER가 알게 된 것, 맞나요?`,
+    question: (ctx) => `CROXER가 정리한 '${ctx.roles[0].name}'의 모습, 내 생각과 맞나요?`,
     choices: () => ['맞아요', '고칠래요', '아니에요'],
     a: { source: 'R-00-3', kind: '숫자 카드', Graph: OverviewCards },
     b: { source: 'R-00-5', kind: '반원 점', Graph: OverviewDots },
@@ -19,10 +20,11 @@ export const ROLE_SLOTS: ReportSlot[] = [
   {
     id: 'R-00.2',
     report: 'role',
-    title: '고도화 근거',
-    content: (ctx) => `${roleAt(ctx, EDITOR).name}의 '소요 시간 배수'가 뚜렷해졌어요 (×1.4 · 5건)`,
+    title: 'CROXER가 새로 알게 된 것',
+    content: (ctx) =>
+      `${topic(roleAt(ctx, EDITOR).activity)} 늘 계획보다 오래 걸려요. 5번 모두 계획의 1.4배쯤 걸려서, CROXER가 이 습관을 확실히 알게 됐어요`,
     questionCard: 'R-Q2',
-    question: (ctx) => `'${roleAt(ctx, EDITOR).activity} +20분'은 이제 CROXER가 먼저 잡아둘까요?`,
+    question: (ctx) => `앞으로 ${object(roleAt(ctx, EDITOR).activity)} 잡을 때 CROXER가 20분을 미리 더 잡아 둘까요?`,
     choices: () => ['먼저 잡아줘요', '물어보고 해줘요', '안 할래요'],
     a: { source: 'R-00-6', kind: '근거 계단', Graph: EvidenceStairs },
     b: { source: 'R-00-7', kind: '근거 피라미드', Graph: EvidencePyramid },
@@ -30,10 +32,10 @@ export const ROLE_SLOTS: ReportSlot[] = [
   {
     id: 'R-01',
     report: 'role',
-    title: '집중 시간대',
-    content: (ctx) => ctx.roles.map((role, index) => `${role.name} ${focusOf(ctx, index).peak}`).join(' · '),
+    title: '역할마다 일이 잘 되는 시간',
+    content: (ctx) => `${ctx.roles.map((role, index) => `${topic(role.name)} ${focusOf(ctx, index).peak}`).join(', ')}에 시작한 일을 가장 잘 끝냈어요`,
     questionCard: 'R-Q1',
-    question: (ctx) => `${roleAt(ctx, EDITOR).name}일 때 ${focusOf(ctx, Math.min(EDITOR, ctx.roles.length - 1)).peak} 집중, 맞나요?`,
+    question: (ctx) => `${roleAt(ctx, EDITOR).name} 일은 ${focusOf(ctx, Math.min(EDITOR, ctx.roles.length - 1)).peak}에 가장 잘 되는 편인가요?`,
     choices: () => ['맞아요', '아니에요'],
     a: { source: 'G-01-c', kind: '히트맵', Graph: FocusHeatmap },
     b: { source: 'R-01-2', kind: '미니 시계', Graph: FocusClocks },
@@ -41,10 +43,10 @@ export const ROLE_SLOTS: ReportSlot[] = [
   {
     id: 'R-02.1',
     report: 'role',
-    title: '요일 리듬 · 역할별',
+    title: '역할마다 바쁜 요일',
     content: (ctx) => `${ctx.roles.map((role, index) => `${topic(role.name)} ${peakDayOf(index)}`).join(', ')}에 일이 몰려요`,
     questionCard: 'R-Q1',
-    question: (ctx) => `${ctx.roles[0].name} 일이 몰리는 ${peakDayOf(0)}, 맞나요?`,
+    question: (ctx) => `${ctx.roles[0].name} 일은 ${peakDayOf(0)}에 가장 많은 게 맞나요?`,
     choices: () => ['맞아요', '아니에요'],
     a: { source: 'R-02-1', kind: '작은 막대 줄', Graph: RhythmRows },
     b: { source: 'G-02-c', kind: '레이더', Graph: RhythmRadar },
@@ -52,7 +54,7 @@ export const ROLE_SLOTS: ReportSlot[] = [
   {
     id: 'R-02.2',
     report: 'role',
-    title: '요일 리듬 · 역할 비중',
+    title: '가장 바쁜 요일',
     content: (ctx) => {
       const totals = dayTotals(ctx)
       const day = totals.indexOf(Math.max(...totals))
@@ -69,10 +71,11 @@ export const ROLE_SLOTS: ReportSlot[] = [
     id: 'R-09',
     report: 'role',
     title: 'AI 개입 수용 방식',
-    content: (ctx) => `${topic(ctx.roles[mostEdited(ctx)].name)} 주로 고쳐서 받아요 · 개입은 주 8회 → 3회`,
+    content: (ctx) =>
+      `${ctx.roles[mostEdited(ctx)].name}에서는 CROXER 제안을 주로 고쳐서 받았어요. 그래서 CROXER가 먼저 제안하는 횟수를 주 8번에서 3번으로 줄였어요`,
     questionCard: 'R-Q5',
-    question: () => '첫 주와 지금, 어느 제안이 나에게 맞나요?',
-    choices: () => ['첫 주 방식', '지금 방식', '둘 다 비슷해요'],
+    question: () => 'CROXER가 제안을 덜 하는 지금이 더 편한가요?',
+    choices: () => ['지금이 좋아요', '전처럼 자주', '비슷해요'],
     a: { source: 'G-09-b', kind: '누적 막대', Graph: AcceptStacked },
     b: { source: 'R-09-3', kind: '역할별 원', Graph: AcceptRings },
   },

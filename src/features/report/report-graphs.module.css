@@ -57,13 +57,13 @@
   font: var(--type-ios-caption-large-font);
 }
 
-.stageBadge[data-stage='제안'] {
+.stageBadge[data-stage='제안하는 중'] {
   border: 1px dashed var(--color-blue-300);
   background: var(--color-surface-default);
   color: var(--color-text-brand);
 }
 
-.stageBadge[data-stage='위임 후보'] {
+.stageBadge[data-stage='맡겨도 될 듯'] {
   background: var(--color-blue-500);
   color: var(--color-text-inverse);
 }

@@ -8,9 +8,9 @@ import type { ReportContext, ReportRole } from './reportContext'
  */
 
 export const OVERVIEW = [
-  { done: 7, total: 9, hours: 11, suggestions: 2, stage: '관찰', style: '직접 정하는 편' },
-  { done: 15, total: 27, hours: 24.1, suggestions: 9, stage: '제안', style: '고쳐서 받는 편' },
-  { done: 7, total: 11, hours: 7.5, suggestions: 3, stage: '위임 후보', style: '그대로 받는 편' },
+  { done: 7, total: 9, hours: 11, suggestions: 2, stage: '지켜보는 중', style: '직접 정하는 편' },
+  { done: 15, total: 27, hours: 24.1, suggestions: 9, stage: '제안하는 중', style: '고쳐서 받는 편' },
+  { done: 7, total: 11, hours: 7.5, suggestions: 3, stage: '맡겨도 될 듯', style: '그대로 받는 편' },
 ]
 
 /** 역할별 2시간 구간(0시~22시 시작) 완료율 */
@@ -72,11 +72,11 @@ export function noteOf(ctx: ReportContext, index: number) {
 export function evidenceOf(ctx: ReportContext) {
   const act = roleAt(ctx, EDITOR).activity
   return [
-    { label: '기록', short: '기록', detail: `${act} 2건` },
-    { label: '후보', short: '후보', detail: '3건째 ×1.3 넘음' },
-    { label: '확인', short: '확인', detail: "주간 '맞아요'" },
-    { label: '확정', short: '확정', detail: '5건 · ×1.4' },
-    { label: '먼저 잡아둠', short: '위임', detail: `${act} +20분` },
+    { label: '기록', short: '기록', detail: '2번 기록' },
+    { label: '발견', short: '발견', detail: '또 길어짐' },
+    { label: '확인', short: '확인', detail: "'맞아요' 답함" },
+    { label: '확정', short: '확정', detail: '5번 · 1.4배' },
+    { label: '맡김', short: '맡김', detail: `${act} +20분` },
   ]
 }
 

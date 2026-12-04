@@ -74,7 +74,7 @@ export function DayBars() {
   const base = 160
   const scale = 1.4
   return (
-    <Chart height={188} label="이번 주 요일별 완료율">
+    <Chart height={188} label="이번 주 요일별 끝낸 비율">
       <line x1={16} x2={308} y1={base - WEEK_AVG * scale} y2={base - WEEK_AVG * scale} strokeDasharray="4 4" style={{ stroke: INK.mutedStrong }} />
       <line x1={16} x2={34} y1={10} y2={10} strokeDasharray="4 4" style={{ stroke: INK.mutedStrong }} />
       <Label x={40} y={14} size={10}>
@@ -104,7 +104,7 @@ export function DayBars() {
 
 export function DayCircles() {
   return (
-    <Chart height={132} label="이번 주 요일별 완료율 원">
+    <Chart height={132} label="이번 주 요일별 끝낸 비율 원">
       {WEEK.map((d, index) => {
         const cx = 26 + index * 44.6
         const low = LOW_DAYS.includes(d)
@@ -138,7 +138,7 @@ export function RepeatHeatmap() {
   const left = 60
   const thursday = DAY_NAMES.indexOf('목')
   return (
-    <Chart height={160} label="3주 동안 요일별 완료율 달력">
+    <Chart height={160} label="3주 동안 요일별 끝낸 비율 달력">
       {DAY_NAMES.map((day, col) => (
         <Label key={day} x={left + col * (cell + 2) + cell / 2} y={18} anchor="middle" size={11} color={col === thursday ? INK.text : INK.faint} weight={col === thursday ? 600 : 400}>
           {day}
@@ -177,7 +177,7 @@ export function RepeatPetals() {
   const avgs = DAY_NAMES.map((_, col) => Math.round(WEEKS.reduce((sum, w) => sum + w.rates[col], 0) / WEEKS.length))
   const lowest = Math.min(...avgs)
   return (
-    <Chart height={210} label="3주 평균 요일별 완료율 꽃잎">
+    <Chart height={210} label="3주 평균 요일별 끝낸 비율 꽃잎">
       {[30, 60, 90].map((r) => (
         <circle key={r} cx={cx} cy={cy} r={r * 0.9} fill="none" style={{ stroke: INK.line }} />
       ))}
@@ -294,14 +294,14 @@ export function DelayDonut({ ctx }: { ctx: ReportContext }) {
   const delays = delaysOf(ctx)
   const starts = offsets(delays.map((d) => (d.days / DELAY_TOTAL) * 360))
   return (
-    <Chart height={186 + delays.length * 26} label={`지연 ${DELAY_TOTAL}일의 이유`}>
+    <Chart height={186 + delays.length * 26} label={`일정이 밀린 ${DELAY_TOTAL}일의 이유`}>
       {delays.map((d, index) => {
         const from = starts[index]
         const to = from + (d.days / DELAY_TOTAL) * 360
         return <path key={d.label} d={wedgePath(cx, cy, 44, 70, from + 1, to - 1)} style={{ fill: d.color }} />
       })}
       <Label x={cx} y={cy - 2} anchor="middle" size={16} weight={700} color={INK.text}>
-        {`지연 ${DELAY_TOTAL}일`}
+        {`밀린 날 ${DELAY_TOTAL}일`}
       </Label>
       <Label x={cx} y={cy + 16} anchor="middle" size={11}>
         이유
@@ -328,7 +328,7 @@ export function DelayChain({ ctx }: { ctx: ReportContext }) {
   ]
   const width = 288
   return (
-    <Chart height={156} label={`${subject(ctx.acts[0])} 길어진 다음 날과 다른 날의 지연 비율`}>
+    <Chart height={156} label={`${subject(ctx.acts[0])} 길어진 다음 날과 다른 날의 일정이 밀린 비율`}>
       {rows.map((row, index) => {
         const y = 22 + index * 58
         const rate = percent(row.delayed, row.days)
@@ -338,7 +338,7 @@ export function DelayChain({ ctx }: { ctx: ReportContext }) {
               {row.label}
             </Label>
             <Label x={304} y={y} anchor="end" size={11}>
-              {`${row.days}번 중 ${row.delayed}번 지연`}
+              {`${row.days}번 중 ${row.delayed}번 밀림`}
             </Label>
             <rect x={16} y={y + 10} width={width} height={26} rx={8} style={{ fill: INK.track }} />
             <rect x={16} y={y + 10} width={width * (rate / 100)} height={26} rx={8} style={{ fill: row.color }} />
@@ -406,7 +406,7 @@ export function WeatherBars() {
 
 export function WeatherCalendar() {
   return (
-    <Chart height={140} label="이번 주 날씨와 요일별 완료율 달력">
+    <Chart height={140} label="이번 주 날씨와 요일별 끝낸 비율 달력">
       {WEEK.map((d, index) => {
         const x = 12 + index * 43
         const rain = d.weather === 'rain'
@@ -424,7 +424,7 @@ export function WeatherCalendar() {
         )
       })}
       <Label x={12} y={134} size={10} color={INK.faint}>
-        숫자 = 그날 완료율(%)
+        숫자 = 그날 끝낸 비율(%)
       </Label>
     </Chart>
   )

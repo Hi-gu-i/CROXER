@@ -26,7 +26,7 @@ export function OverviewCards({ ctx }: { ctx: ReportContext }) {
                 <dd>{`${percent(data.hours, totalHours)}%`}</dd>
               </div>
               <div>
-                <dt>완료율</dt>
+                <dt>끝낸 비율</dt>
                 <dd>{`${percent(data.done, data.total)}%`}</dd>
               </div>
               <div>
@@ -106,7 +106,7 @@ export function EvidenceStairs({ ctx }: { ctx: ReportContext }) {
     <Chart height={214} label="근거가 쌓여 제안이 바뀐 과정 계단">
       <RoleChip x={12} y={24} name={roleAt(ctx, EDITOR).name} soft={tone.soft} text={tone.text} />
       <Label x={20 + textWidth(roleAt(ctx, EDITOR).name, 11) + 16} y={24} size={11}>
-        · 소요 시간 배수
+        {`· ${roleAt(ctx, EDITOR).activity}, 계획보다 오래 걸림`}
       </Label>
       {steps.map((step, index) => {
         const x = 10 + index * stepWidth
@@ -161,7 +161,7 @@ export function FocusHeatmap({ ctx }: { ctx: ReportContext }) {
   const left = 92
   const cell = 18
   return (
-    <Chart height={40 + ctx.roles.length * 34} label="역할별 2시간 구간 완료율 히트맵">
+    <Chart height={40 + ctx.roles.length * 34} label="역할별 2시간 구간 끝낸 비율 히트맵">
       {[0, 6, 12, 18].map((hour) => (
         <Label key={hour} x={left + (hour / 2) * cell} y={16} size={10} color={INK.faint}>
           {`${hour}시`}
