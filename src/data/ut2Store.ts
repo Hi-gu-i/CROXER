@@ -36,6 +36,7 @@ import {
   validateUt2RoleDraft,
   type Ut2ValidationIssue,
 } from './ut2Validation'
+import { startUt2Analytics } from './ut2Analytics'
 
 export const UT2_STORAGE_KEY = 'croxer-ut2-session'
 /** 저장 형식이 바뀌면 올린다. 다른 값으로 저장된 세션은 버리고 처음부터 시작한다 */
@@ -122,6 +123,9 @@ export function subscribeUt2Session(listener: () => void) {
     listeners.delete(listener)
   }
 }
+
+// 2차 참가자 화면에서 Clarity 기록을 켠다(설정이 없거나 1차·검토·미리보기 화면이면 아무 일도 하지 않는다)
+startUt2Analytics({ getPosition: () => session.position, subscribe: subscribeUt2Session })
 
 /** 현재 세션 값. 화면에서는 이 값의 필드를 직접 읽지 말고 아래 조회 함수를 쓴다 */
 export function getUt2Session(): Ut2Session {
