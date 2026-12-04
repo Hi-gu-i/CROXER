@@ -1,0 +1,212 @@
+/* 마무리 설문 · 시작 설정과 같은 흐름(진행 표시 → 제목 → 고르기 → 하단 버튼) */
+
+.survey {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--gap-300);
+}
+
+.intro {
+  display: grid;
+  gap: var(--gap-100);
+}
+
+.eyebrow {
+  margin: 0;
+  font: var(--type-ios-caption-large-font);
+  color: var(--color-text-brand);
+}
+
+.title {
+  margin: 0;
+  font: var(--type-ios-title-medium-font);
+  letter-spacing: var(--type-ios-title-medium-tracking);
+  color: var(--color-text-primary);
+  word-break: keep-all;
+}
+
+.description {
+  margin: 0;
+  font: var(--type-ios-body-small-font);
+  letter-spacing: var(--type-ios-body-small-tracking);
+  color: var(--color-text-secondary);
+  word-break: keep-all;
+}
+
+.choices {
+  display: grid;
+  gap: var(--gap-200);
+}
+
+/* A·B 카드: 두 장 모두 같은 흰 바탕. 고른 카드만 파란 테두리가 생긴다.
+   테두리 두께는 늘 2px로 두고 색만 바꿔서, 고를 때 카드 크기가 흔들리지 않게 한다 */
+.choiceCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gap-150);
+  width: 100%;
+  padding: var(--padding-300);
+  border: 2px solid transparent;
+  border-radius: var(--radius-card-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 160ms ease-out;
+}
+
+.choiceCard[data-selected='true'] {
+  border-color: var(--color-blue-400);
+}
+
+.choiceCard:focus-visible {
+  outline: 2px solid var(--color-border-color);
+  outline-offset: 2px;
+}
+
+.choiceHead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-100);
+}
+
+.checkMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.choiceLetter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 var(--padding-100);
+  border-radius: var(--radius-control);
+  background: var(--color-bg-brand-subtle);
+  font: var(--type-ios-caption-medium-font);
+  letter-spacing: var(--type-ios-caption-medium-tracking);
+  color: var(--color-text-brand);
+  box-sizing: border-box;
+}
+
+.choiceTitle {
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+  word-break: keep-all;
+}
+
+.choiceBody {
+  font: var(--type-ios-body-small-font);
+  letter-spacing: var(--type-ios-body-small-tracking);
+  color: var(--color-text-secondary);
+  word-break: keep-all;
+}
+
+/* 그래프는 버튼 안에서 눌리지 않게 하고(카드 전체가 버튼), 카드 폭에 맞춘다 */
+.choiceExtra {
+  display: block;
+  min-width: 0;
+  pointer-events: none;
+}
+
+/* 하단 버튼: 시작 설정의 하단 버튼처럼 화면 맨 아래에 붙인다. 위 24px·옆과 아래 16px(셸 footer와 같은 값) */
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: auto calc(-1 * var(--padding-ios-x)) 0;
+  padding: var(--padding-300) var(--padding-ios-x) var(--padding-ios-x);
+  background: var(--color-bg-subtle);
+}
+
+/* 설문이 열려 있는 동안 하단 탭을 숨기고, 탭 자리만큼 비워 두던 아래 여백을 없앤다.
+   하단 탭(Ut2TabBar)·화면 틀은 민선 담당 파일이라 고치지 않고, 설문이 화면에 있을 때만 이 규칙이 걸린다 */
+:global([data-ut2-frame]:has([data-ut2-survey]) nav[aria-label='하단 탭']) {
+  display: none;
+}
+
+:global([data-ut2-frame]:has([data-ut2-survey]) main) {
+  padding-bottom: 0;
+}
+
+.doneCard {
+  display: grid;
+  gap: var(--gap-150);
+  padding: var(--padding-400) var(--padding-300);
+  border-radius: var(--radius-card-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+/* 리포트 맨 아래 설문 입구 */
+.entry {
+  display: grid;
+  gap: var(--gap-150);
+  padding: var(--padding-300);
+  border-radius: var(--radius-card-md);
+  background: var(--color-bg-brand-subtle);
+}
+
+.entryTitle {
+  margin: 0;
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+  color: var(--color-text-primary);
+}
+
+.entryBody {
+  margin: 0;
+  font: var(--type-ios-body-small-font);
+  letter-spacing: var(--type-ios-body-small-tracking);
+  color: var(--color-text-secondary);
+  word-break: keep-all;
+}
+
+/* 마친 화면의 답 요약: 캡처로 답을 남길 수 있게 한 화면에 모은다 */
+.summary {
+  display: grid;
+  gap: var(--gap-150);
+  padding: var(--padding-300);
+  border-radius: var(--radius-card-md);
+  background: var(--color-surface-default);
+  box-shadow: var(--shadow-card);
+}
+
+.summaryTitle {
+  margin: 0;
+  font: var(--type-ios-body-strong-font);
+  letter-spacing: var(--type-ios-body-strong-tracking);
+  color: var(--color-text-primary);
+}
+
+.summaryList {
+  display: grid;
+  gap: var(--gap-100);
+  margin: 0;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-200);
+  font: var(--type-ios-body-small-font);
+  letter-spacing: var(--type-ios-body-small-tracking);
+}
+
+.summaryRow dt {
+  color: var(--color-text-secondary);
+}
+
+.summaryRow dd {
+  margin: 0;
+  color: var(--color-text-primary);
+  text-align: right;
+}

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { tagUt2Analytics } from '../../data/ut2Analytics'
+import { SurveyEntry, Ut2Survey } from '../ut2-survey'
 import { DAY_SLOTS } from './daySlots'
 import { ReportSlotCard } from './ReportSlotCard'
 import { pickSlots, useReportContext } from './reportContext'
@@ -26,15 +28,27 @@ const isReview = () => new URLSearchParams(window.location.search).get('review')
  * 참가자에게는 세 탭을 합쳐 4자리만 보이고(pickSlots, 탭마다 1~2자리), 번호와 A/B 표시는 보이지 않는다.
  * 숫자는 가상 데이터라 맨 위에 '예시 리포트' 안내를 둔다. 2차는 역할 이름·활동·시각을 참가자가 고른 값으로 채운다.
  * 팀 검토는 주소에 `review=1`을 붙인다. 모든 자리가 보이고, 참가자에게 보이는 자리에 표시가 붙는다.
+ * 참가자 화면 맨 아래에는 마무리 설문 입구(ut2-survey)가 있고, 일간·주간·역할에서 보인 질문에 모두 답하면 시작 버튼이 생긴다.
  */
 export function ReportPage() {
   const ctx = useReportContext()
   const [period, setPeriod] = useState<ReportKind>('day')
   const [review] = useState(isReview)
   const [showBoth, setShowBoth] = useState(false)
+  // 자리마다 고른 답. 탭을 옮겨도 남고, 보인 자리 질문에 모두 답하면 맨 아래 설문 입구에 시작 버튼이 생긴다
+  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [surveyOpen, setSurveyOpen] = useState(false)
   const current = periods.find((item) => item.id === period) ?? periods[0]
   const shown = pickSlots(ctx, period, SLOTS[period])
   const slots = review ? SLOTS[period] : shown
+
+  // 고른 답은 Clarity 태그 rq_자리번호로도 남긴다(기록이 꺼져 있으면 남기지 않음)
+  const answer = (slotId: string, value: string) => {
+    setAnswers((current) => ({ ...current, [slotId]: value }))
+    tagUt2Analytics(`rq_${slotId}`, value)
+  }
+
+  if (surveyOpen) return <Ut2Survey ctx={ctx} />
 
   return (
     <section className={styles.page} aria-labelledby="report-title">
@@ -83,9 +97,20 @@ export function ReportPage() {
           </ul>
         )}
         {slots.map((slot) => (
-          <ReportSlotCard key={slot.id} slot={slot} ctx={ctx} review={review} shown={shown.includes(slot)} showBoth={review && showBoth} />
+          <ReportSlotCard
+            key={slot.id}
+            slot={slot}
+            ctx={ctx}
+            review={review}
+            shown={shown.includes(slot)}
+            showBoth={review && showBoth}
+            answer={answers[slot.id] ?? null}
+            onAnswer={(value) => answer(slot.id, value)}
+          />
         ))}
       </div>
+
+      {!review && <SurveyEntry ctx={ctx} answers={answers} onStart={() => setSurveyOpen(true)} />}
     </section>
   )
 }

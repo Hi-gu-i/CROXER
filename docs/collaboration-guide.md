@@ -92,6 +92,7 @@ AI에서 **내 컴퓨터에 복제한 CROXER 폴더**를 열고, 새 대화에 �
   | --- | --- |
   | 지유 | 2차 데이터(`src/data/ut2*.ts`), 오늘의 일정 `src/features/ut2-schedule/`, 블록 공용 틀 `src/features/ut2-blocks/shared/`, 바꾸기 `src/features/ut2-blocks/reschedule/`, 고르기 `src/features/ut2-blocks/choose/`, 블록 갤러리(개발용) `src/features/ut2-blocks/gallery/` |
   | 민선 | 온보딩 `src/features/ut2-onboarding/`, 액션 화면 틀·전환 화면 `src/features/ut2-action/`, 알리기 `src/features/ut2-blocks/notify/`, 챙기기 `src/features/ut2-blocks/checklist/`, 홈 화면 `src/features/home/` |
+  | 현지 | 마무리 설문 `src/features/ut2-survey/` (리포트를 다 본 뒤 여는 A·B 고르기 설문) |
 
   블록 공용 틀(`ut2-blocks/shared/`)이 바뀌어야 하면 민선은 지유에게, 액션 화면 틀이 블록에 넘기는 값이 바뀌어야 하면 지유는 민선에게 요청 카드로 요청한다. 2차 데이터를 어느 화면에서 저장하는지는 [개발 가이드](dev-guide.md)의 `저장 함수를 부르는 곳`을 따른다.
 - **저장 방식.** 2차 UT는 MAZE로 참가자가 각자 기기에서 진행하므로 브라우저 저장만 쓰고, 다른 기기 연결과 진행자 초기화는 만들지 않는다.
@@ -225,6 +226,7 @@ UT 중에 고칠 것이 생기면 고정한 UT 버전과 분리해 작업 브랜
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
+| 2.7 | 2026-12-04 | Claude · 현지 요청 | 혼자 수정하는 파일에 현지의 마무리 설문 폴더 `src/features/ut2-survey/`를 더함. 리포트 뒤에 여는 설문을 새 폴더로 만들어, 리포트 폴더를 같이 고치는 예은과 겹치지 않게 하려는 것 |
 | 2.6 | 2026-12-04 | Claude Code · 지유 요청 | `2차 UT 작업` 리포트 행 상태를 '화면 수정 전'에서 PR #160·#161 반영으로 고침. 리포트 화면이 main에 들어왔는데 표가 예전 상태로 남아 있었기 때문 |
 | 2.5 | 2026-12-04 | Claude Code · 지유 요청 | `아직 정할 것`에서 역할 사전 파일을 지움. 원본은 팀 드라이브 엑셀, 코드로 옮기는 사람은 지유로 정했고 자세한 방법은 개발 가이드 `역할 사전`에 적음 |
 | 2.4 | 2026-12-04 | Claude Code · 예은 요청 | `2차 UT 작업` 리포트 행의 세 번째 리포트를 시즌(기준) → 역할(역할별 패턴)로 바꾸고, A/B 그래프 시안 상태를 적음. [리포트 개편 기획](report-plan.md) 2.0과 맞추려는 것 |
