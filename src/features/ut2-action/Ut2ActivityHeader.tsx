@@ -4,15 +4,16 @@ import capsule from '../../components/ToggleCategory.module.css'
 import styles from './ut2-screen-shell.module.css'
 
 /** Uses the registered header and capsule styles without changing the shared components. */
-export function Ut2ActivityHeader({ roleLabel, roleTone, onBackClick, onHomeClick }: {
+export function Ut2ActivityHeader({ roleLabel, roleTone, onBackClick, onHomeClick, backLabel = '뒤로' }: {
   roleLabel: string
   roleTone: 'yellow' | 'violet' | 'neutral'
   onBackClick?: () => void
   onHomeClick?: () => void
+  backLabel?: string
 }) {
   return <header className={base.root}>
     <div className={base.side}>
-      {onBackClick && <button type="button" className={base.home} aria-label="뒤로" onClick={onBackClick}>
+      {onBackClick && <button type="button" className={base.home} aria-label={backLabel} onClick={onBackClick}>
         <IconLeft className={base.homeIcon} size={24} />
       </button>}
     </div>

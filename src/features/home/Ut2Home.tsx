@@ -10,7 +10,9 @@ const actionLabel = (action: Ut2ActionKind) => UT2_ACTIONS.find(item => item.id 
 const toneOf = (id: Ut2RoleId) => id === 'role-a' ? 'yellow' : 'violet'
 const art = { reschedule: ResImgCalendar, choose: ResImgCard, notify: ResImgSend, checklist: ResImgWrite }
 
-export function Ut2Home({ onResume, firstStart = false }: { onResume: () => void; firstStart?: boolean }) {
+export function Ut2Home({ onResume, onOpenReport, firstStart = false }: {
+  onResume: () => void; onOpenReport: () => void; firstStart?: boolean
+}) {
   const [tab, setTab] = useState<HomeTab>('waiting')
   const position = getUt2Position()
   const progress = getUt2Progress()
@@ -42,8 +44,8 @@ export function Ut2Home({ onResume, firstStart = false }: { onResume: () => void
           rows={next ? [actionLabel(next.card.action), active ? '진행 중인 액션' : '다음 액션'] : ['오늘의 액션']}
           count={progress.total ? `${progress.doneCount}/${progress.total}` : undefined}
         />}
-        onOpen={finished ? undefined : onResume}
-        cta={finished ? undefined : firstStart ? '시작하기' : '이어서 하기'}
+        onOpen={finished ? onOpenReport : onResume}
+        cta={finished ? '리포트 보기' : firstStart ? '시작하기' : '이어서 하기'}
       />
     </div>
     <svg className={ut.wave} viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true">
