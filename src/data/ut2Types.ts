@@ -249,7 +249,6 @@ export type Ut2OnboardingStep = 'roleA' | 'roleB' | 'actions' | 'conditions'
 export type Ut2Position =
   | { screen: 'onboarding'; step: Ut2OnboardingStep }
   | { screen: 'schedule' }
-  | { screen: 'arrange' }
   | { screen: 'action'; cardId: Ut2CardId }
   | { screen: 'transition'; finishedCardId: Ut2CardId }
   | { screen: 'finished' }
@@ -265,9 +264,9 @@ export interface Ut2Session {
   /** 온보딩 3화면에서 고른 역할별 액션 두 개. roles와 합쳐 Ut2RoleProfile이 된다 */
   roleActions: Partial<Record<Ut2RoleId, [Ut2ActionKind, Ut2ActionKind]>>
   conditions: Partial<Record<Ut2CardId, Ut2ActionCondition>>
-  /** 일정 조정에서 정한 카드 순서(네 장) */
+  /** 오늘의 일정에서 정한 카드 순서(네 장) */
   cardOrder: Ut2CardId[]
-  /** 일정 조정을 마치고 첫 액션을 시작했는지 */
+  /** 순서를 확정하고 첫 액션을 시작했는지 */
   isOrderConfirmed: boolean
   cardStatus: Partial<Record<Ut2CardId, ScheduleStatus>>
   /** 블록 안에서 멈춘 단계와 중간 선택 */

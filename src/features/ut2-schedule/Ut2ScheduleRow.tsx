@@ -1,4 +1,4 @@
-// 오늘의 일정·일정 조정이 같이 쓰는 한 줄: 왼쪽 순서 번호(세로선) + 일정 카드
+// 오늘의 일정의 한 줄: 왼쪽 순서 번호(세로선) + 일정 카드
 // 1차 브리핑(features/briefing)의 배치를 따른다. 시각은 자리 대신 역할의 활동 시각을 카드 안에 보여 준다.
 import type { ReactNode } from 'react'
 import { Tag } from '../../components'
@@ -25,7 +25,7 @@ export function Ut2ScheduleRow({
   isLast: boolean
   /** 끄는 동안 카드만 위아래로 옮길 거리(px) */
   cardShift?: number
-  /** 카드 오른쪽 끝(일정 조정의 손잡이) */
+  /** 카드 오른쪽 끝(순서를 옮기는 손잡이) */
   children?: ReactNode
 }) {
   const railClass = [styles.rail, isFirst && styles.railFirst, isLast && styles.railLast].filter(Boolean).join(' ')
