@@ -109,7 +109,7 @@
 - **ID.** 역할은 참가자가 만들기 때문에 이름 대신 자리로 ID를 정한다. 역할 A는 `role-a`, 역할 B는 `role-b`다. 일정 카드 ID는 역할과 액션을 이어 붙인 `role-a:reschedule` 꼴이다. 1차 베이스라인 ID와 겹치지 않는다.
 - **액션 이름.** 코드에서는 바꾸기 `reschedule`, 고르기 `choose`, 알리기 `notify`, 챙기기 `checklist`로 쓴다.
 - **역할 색.** 새 토큰 없이 기존 역할 토큰을 쓴다. A는 `--color-role-leader-strong`·`--color-role-leader-soft`(노랑), B는 `--color-role-editor-strong`·`--color-role-editor-soft`(보라)이며, `UT2_ROLE_COLORS`로 가져다 쓴다.
-- **고르는 값.** 칩에 보여줄 값과 문구는 화면에 직접 쓰지 않고 `UT2_ROLE_KINDS`, `UT2_TIME_SLOTS`, `UT2_ACTIONS`, `UT2_CHOOSE_PRIORITIES`, `UT2_CHECKLIST_TIMINGS`, 글자 수는 `UT2_TEXT_LIMITS`에서 가져온다.
+- **고르는 값.** 칩에 보여줄 값과 문구는 화면에 직접 쓰지 않고 `UT2_ROLE_KINDS`, `UT2_ACTIONS`, `UT2_CHOOSE_PRIORITIES`, `UT2_CHECKLIST_TIMINGS`, 글자 수는 `UT2_TEXT_LIMITS`에서 가져온다.
 
 **역할 `Ut2RoleDraft` → `Ut2RoleProfile`.** 온보딩 1·2화면에서는 액션을 고르기 전이라 `actions`가 없는 `Ut2RoleDraft`를 저장한다(`saveUt2Role`). 3화면에서 액션 두 개를 저장하면(`saveUt2Actions`) 둘을 합친 `Ut2RoleProfile`이 완성된다. 일정 카드와 핵심 블록은 완성된 `Ut2RoleProfile`만 받는다.
 
@@ -119,7 +119,7 @@
 | `name` | 역할 이름 | 직접 입력, 최대 10자, 두 역할 이름은 달라야 함 |
 | `kind` | `exercise` 운동 / `hobby` 취미·창작 / `study` 공부 / `work` 일·모임 / `care` 생활·돌봄 | 필수 |
 | `activityName` | 활동 이름 | 사전·종류에서 자동 제안, 고칠 수 있음, 최대 16자 |
-| `timeSlot` | `morning` 07:00 / `noon` 12:00 / `evening` 19:00 | 필수, 두 역할이 같아도 됨 |
+| `time` | 24시간제 두 자리 `HH:MM`(예: `06:30`, `21:05`), 분은 1분 단위 | 필수, 두 역할이 같아도 됨. 화면은 `UT2_DEFAULT_TIME`(`07:00`)으로 시작하고 휠에서 고른 시·분은 `formatUt2Time(시, 분)`으로 저장 형식을 만든다. 비었거나 형식이 틀리면 저장하지 않음 |
 | `companionName` | 함께하는 사람 또는 `null` | 선택, 최대 6자, 별명 권장. 비었거나 공백뿐이면 `null`로 저장(빈 문자열로 두지 않음) |
 | `actions` (`Ut2RoleProfile`에만) | 액션 두 개 | 온보딩 3화면. 한 역할에서 같은 액션 두 번은 안 됨, 두 역할끼리는 겹쳐도 됨 |
 
@@ -151,7 +151,7 @@
 | --- | --- | --- |
 | 온보딩 | `getUt2RoleDraft(역할 ID)` — 액션 전 값 또는 `null`, `getUt2Role(역할 ID)` — 완성된 프로필 또는 `null`, `suggestUt2ActivityName(역할 이름, 종류)` — 사전의 대표 활동 이름, 없으면 역할 이름, `getUt2ReasonChoices(역할 ID)` — 이유 후보 3개, `getUt2RecipientChoices(역할 ID)` — 함께하는 사람(있으면 먼저)과 상대 호칭 | `saveUt2Role(Ut2RoleDraft)`, `saveUt2Actions(역할 ID, 액션 두 개)` — 역할을 먼저 저장해야 함, `saveUt2Conditions(조건 목록)` — 카드 목록은 세션에 저장된 역할별 액션에서 만들고 순서를 역할 A 두 장, 역할 B 두 장으로 정함. 셋 다 검증에 걸리면 저장하지 않고 오류 목록을 돌려주며, 빈 배열이면 저장된 것. 순서를 확정한 뒤에는 저장하지 않음 |
 | 오늘의 일정 | `getUt2Cards()` — 정한 순서대로 네 장, 온보딩을 마치기 전이면 빈 배열 | `saveUt2CardOrder(카드 ID 네 개)` — 네 장을 빠짐없이 한 번씩, 확정 뒤에는 `false`, `confirmUt2Order()` — 첫 카드를 진행 중으로 바꾸고 위치를 그 카드의 액션 화면으로 옮긴 뒤 카드 ID를 돌려줌(준비 전이면 `null`) |
-| 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` — 카드·역할·같은 역할 앞 결과·복원할 진행 상태, `getUt2RoleWords(역할 ID)` — 장소 단어·장소 예시·상대 호칭·이유 후보·챙길 항목, `getUt2RoleTime(역할 ID)` — 예: `07:00`. 블록과 갤러리는 세션 대신 역할 값으로 계산하는 `getUt2WordsForRole(역할)`, `getUt2TimeOfRole(역할)`, `getUt2RescheduleChoices(역할, 이유)` — 바꾸기 대안 3개(오늘 늦게는 원래 시각 + 3시간. 이유가 휴관·휴무·통제처럼 그날 하루 못 가는 것이면 오늘 늦게를 빼고 내일·모레 같은 시각·토요일), `getUt2PlaceChoices(역할, 우선순위)` — 고르기 후보 3개를 쓴다 | `saveUt2BlockProgress(카드 ID, Ut2BlockProgress)` — 단계나 선택이 바뀔 때마다, `completeUt2Card(결과)` — 결과는 `Ut2BlockResultInput`(끝난 시각은 저장 함수가 찍음). 카드를 끝냄으로 바꾸고 위치를 전환 화면(마지막이면 끝남)으로 옮긴 뒤 다음 카드 ID 또는 `null`을 돌려줌. 두 번 눌려도 결과는 처음 것만 남음 |
+| 액션 화면·핵심 블록 | `getUt2BlockInput(카드 ID)` — 카드·역할·같은 역할 앞 결과·복원할 진행 상태, `getUt2RoleWords(역할 ID)` — 장소 단어·장소 예시·상대 호칭·이유 후보·챙길 항목, `getUt2RoleTime(역할 ID)` — 참가자가 정한 시각 그대로, 예: `06:30`. 블록과 갤러리는 세션 대신 역할 값으로 계산하는 `getUt2WordsForRole(역할)`, `getUt2TimeOfRole(역할)`, `getUt2RescheduleChoices(역할, 이유)` — 바꾸기 대안 3개(오늘 늦게는 원래 시각 + 3시간. 이유가 휴관·휴무·통제처럼 그날 하루 못 가는 것이거나, 3시간 뒤가 자정을 넘으면(원래 시각 21:00 이후) 오늘 늦게를 빼고 내일·모레 같은 시각·토요일), `getUt2PlaceChoices(역할, 우선순위)` — 고르기 후보 3개를 쓴다 | `saveUt2BlockProgress(카드 ID, Ut2BlockProgress)` — 단계나 선택이 바뀔 때마다, `completeUt2Card(결과)` — 결과는 `Ut2BlockResultInput`(끝난 시각은 저장 함수가 찍음). 카드를 끝냄으로 바꾸고 위치를 전환 화면(마지막이면 끝남)으로 옮긴 뒤 다음 카드 ID 또는 `null`을 돌려줌. 두 번 눌려도 결과는 처음 것만 남음 |
 | 전환 화면·홈 | `getUt2Position()` — 멈춘 곳(홈에 들어가는 것만으로는 바뀌지 않음), `getUt2Result(카드 ID)`, `getUt2Progress()` — 끝난 개수·전체 개수·다음 카드 | `saveUt2Position(위치)` — 흐름에 맞지 않으면 `false`. 액션 화면은 순서 확정 뒤 다음에 할 카드로만 갈 수 있고 그 카드를 진행 중으로 바꿈. 온보딩·오늘의 일정은 확정 전에만, 끝남은 네 장을 다 끝낸 뒤에만 |
 
 **저장 함수를 부르는 곳 (2026-12-02 정함).** 같은 값을 두 화면이 따로 저장하면 이어하기가 꼬이므로, 값마다 부르는 곳을 하나로 정한다.
@@ -182,12 +182,12 @@
 
 | 함수 | 보는 것 | 돌려주는 오류(`code`) |
 | --- | --- | --- |
-| `validateUt2RoleDraft(역할, 다른 역할?)` | 역할 이름·활동 이름이 비었는지, 글자 수(10·16·6자), 두 역할 이름이 같은지(앞뒤 공백·대소문자 무시) | `required`, `tooLong`(`limit` 포함), `duplicateName` |
+| `validateUt2RoleDraft(역할, 다른 역할?)` | 역할 이름·활동 이름·활동 시각이 비었는지, 글자 수(10·16·6자), 두 역할 이름이 같은지(앞뒤 공백·대소문자 무시), 활동 시각이 `HH:MM`인지(`isUt2Time`) | `required`, `tooLong`(`limit` 포함), `duplicateName`, `invalidTime` |
 | `validateUt2Actions(액션 목록)` | 비었는지, 같은 액션 두 번, 두 개인지 | `required`, `duplicateAction`, `wrongCount` |
 | `validateUt2Conditions(역할별 액션, 조건)` | 저장된 역할별 액션으로 만든 카드(`getUt2CardIds`)마다 조건이 있고 액션이 맞는지, 이유·받는 사람 문구가 비지 않았는지. 화면이 넘긴 카드 목록은 쓰지 않음 | `missingCondition`(`cardId` 포함), 액션을 안 고른 역할이 있으면 `required`(`field: actions`) |
 | `normalizeUt2RoleDraft(역할)` | 검증이 아니라 저장 직전 정리. 역할 이름·활동 이름·함께하는 사람의 앞뒤 공백을 지우고, 함께하는 사람이 비면 `null`로 바꿈. `saveUt2Role`이 검증을 통과한 값을 이 함수로 바꿔 저장 | — |
 
-오류는 `{ field, code }` 목록으로 돌아온다. `field`(`name`·`activityName`·`companionName`·`actions`·`conditions`)로 어느 칸 아래에 표시할지 정하고, 기본 문구는 `getUt2ValidationMessage(오류)`로 가져온다. 비어 있을 때 문구는 칸마다 다르다(역할 이름 '역할 이름을 입력해 주세요.', 활동 이름 '활동 이름을 입력해 주세요.', 액션 '액션을 골라 주세요.'). 글자 수는 `countUt2Chars`로 센다. 화면에 보이는 글자 하나를 한 글자로 세서, 👩‍💻처럼 여러 코드 포인트로 된 이모지나 국기도 한 글자다.
+오류는 `{ field, code }` 목록으로 돌아온다. `field`(`name`·`activityName`·`time`·`companionName`·`actions`·`conditions`)로 어느 칸 아래에 표시할지 정하고, 기본 문구는 `getUt2ValidationMessage(오류)`로 가져온다. 비어 있을 때 문구는 칸마다 다르다(역할 이름 '역할 이름을 입력해 주세요.', 활동 이름 '활동 이름을 입력해 주세요.', 활동 시각 '활동 시각을 골라 주세요.', 액션 '액션을 골라 주세요.'). 시각 형식이 틀리면 '시각을 다시 골라 주세요.'. 글자 수는 `countUt2Chars`로 센다. 화면에 보이는 글자 하나를 한 글자로 세서, 👩‍💻처럼 여러 코드 포인트로 된 이모지나 국기도 한 글자다.
 
 ## 2차 UT 행동 기록 (Clarity)
 
@@ -250,7 +250,8 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
-| 1.23 | 2026-12-04 | Claude · 현지 요청 | `2차 UT 행동 기록`에 마무리 설문 태그(`survey_role_input`·`survey_generated`·`ab_자리번호_seen/pick/same`, 이벤트 `survey:…`)와 설문이 열리는 조건(리포트 질문에 모두 답함), 리포트 질문 답 태그(`rq_자리번호`), 카드 순서 섞기, 마친 화면 답 요약(캡처용 대체 기록)을 적음. Clarity는 중간에 과제를 줄 수 없어 리포트 뒤 설문을 앱 안에 넣었고, 대시보드에서 A·B 집단을 나눠 보려면 태그 이름을 팀이 알아야 하기 때문 |
+| 1.24 | 2026-12-04 | Claude · 현지 요청 | `2차 UT 행동 기록`에 마무리 설문 태그(`survey_role_input`·`survey_generated`·`ab_자리번호_seen/pick/same`, 이벤트 `survey:…`)와 설문이 열리는 조건(리포트 질문에 모두 답함), 리포트 질문 답 태그(`rq_자리번호`), 카드 순서 섞기, 마친 화면 답 요약(캡처용 대체 기록)을 적음. Clarity는 중간에 과제를 줄 수 없어 리포트 뒤 설문을 앱 안에 넣었고, 대시보드에서 A·B 집단을 나눠 보려면 태그 이름을 팀이 알아야 하기 때문 |
+| 1.23 | 2026-12-04 | Claude Code · 지유 요청 | 이슈 #167: 역할의 활동 시각을 세 시간대(`timeSlot`)에서 참가자가 직접 고르는 24시간제 `time: 'HH:MM'`(1분 단위)으로 바꿈. 검증(`required`·`invalidTime`)·`UT2_DEFAULT_TIME`·`formatUt2Time`·`isUt2Time`을 추가하고, 3시간 뒤가 자정을 넘는 21:00 이후에는 '오늘 늦게'를 빼고 내일·모레·토요일을 주도록 정함. 저장 형식이 바뀌어 세션 버전을 `ut2-v3`으로 올림. 참가자 실제 활동 시각(06:30 수영, 21:00 합주 등)이 일정·바꾸기·알리기에 그대로 나오게 하려는 것 |
 | 1.22 | 2026-12-04 | Claude Code · 지유 요청 | 2차 UT 행동 기록(Clarity) 섹션 추가: 켜지는 곳, 참가자 링크(`?pid=`), 화면 태그, 개인정보, 처음 설정. MAZE 무료 요금제로는 개발한 웹사이트를 연결할 수 없어 무료 도구로 클릭·화면 녹화를 모으려는 것 |
 | 1.21 | 2026-12-04 | Claude Code · 지유 요청 | 고르기 후보의 여유 값을 '2타임·1타임·4타임'에서 '보통·빠듯·넉넉'으로 바꿈. 생활·돌봄 초안 장소 단어를 '방문 장소'에서 '장소'로 바꿈. '할머니 돌봄 방문 장소를 골라 주세요', '여유 2타임'처럼 강습이 아닌 역할에서 뜻이 통하지 않는다는 점검 결과를 반영함 |
 | 1.20 | 2026-12-04 | Claude Code · 지유 요청 | 바꾸기 대안이 이유를 함께 받아, 휴관·휴무·통제처럼 그날 하루 못 가는 이유면 '오늘 늦게'를 빼고 내일·모레·토요일 순서로 준다고 적음. 정기 휴관인데 오늘 늦게 옮기자는 대안이 나와 어색하다는 점검 결과를 반영함 |

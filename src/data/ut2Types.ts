@@ -28,14 +28,14 @@ export const UT2_ROLE_KINDS: readonly { id: Ut2RoleKind; label: string }[] = [
   { id: 'care', label: '생활·돌봄' },
 ]
 
-/** 역할의 활동 시각. 셋 중 하나를 고른다. 두 역할이 같아도 된다 */
-export type Ut2TimeSlotId = 'morning' | 'noon' | 'evening'
+/**
+ * 역할의 활동 시각. 24시간제 두 자리 'HH:MM'(예: 06:30, 21:05). 분은 1분 단위로 고른다. 두 역할이 같아도 된다.
+ * 형식 검사는 ut2Validation.ts의 isUt2Time, 휠에서 값을 만들 때는 formatUt2Time을 쓴다
+ */
+export type Ut2Time = string
 
-export const UT2_TIME_SLOTS: readonly { id: Ut2TimeSlotId; label: string; time: string }[] = [
-  { id: 'morning', label: '아침', time: '07:00' },
-  { id: 'noon', label: '점심', time: '12:00' },
-  { id: 'evening', label: '저녁', time: '19:00' },
-]
+/** 온보딩 시간 칸이 처음 보여줄 시각 */
+export const UT2_DEFAULT_TIME: Ut2Time = '07:00'
 
 /** 직접 입력 칸의 최대 글자 수 */
 export const UT2_TEXT_LIMITS = {
@@ -67,7 +67,8 @@ export interface Ut2RoleDraft {
   kind: Ut2RoleKind
   /** 활동 이름. 사전·종류에서 자동 제안하고 참가자가 고칠 수 있다. 최대 16자. 예: 아침 강습 */
   activityName: string
-  timeSlot: Ut2TimeSlotId
+  /** 활동 시각. 24시간제 'HH:MM'. 예: 06:30 */
+  time: Ut2Time
   /** 함께하는 사람. 선택, 최대 6자, 별명 권장. 없거나 공백뿐이면 null로 저장한다(빈 문자열로 두지 않는다) */
   companionName: string | null
 }
@@ -159,7 +160,7 @@ export type Ut2CarryOver =
 
 /**
  * 바꾸기 대안. later 오늘 늦게(원래 시각 + 3시간) · dayAfter 모레 같은 시각 · tomorrow 내일 같은 시각 · saturday 이번 토요일 10:00.
- * 휴관·휴무·통제처럼 그날 하루 못 가는 이유면 later 대신 dayAfter를 보여준다.
+ * 휴관·휴무·통제처럼 그날 하루 못 가는 이유이거나 원래 시각이 21:00 이후(3시간 뒤가 자정을 넘음)면 later 대신 dayAfter를 보여준다.
  */
 export type Ut2RescheduleOptionId = 'later' | 'dayAfter' | 'tomorrow' | 'saturday'
 

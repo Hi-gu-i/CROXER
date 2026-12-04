@@ -20,8 +20,9 @@ const DIGIT_SOUND: Record<string, boolean | 'rieul'> = {
 /** 마지막 글자의 받침. true 받침 있음, 'rieul' ㄹ 받침, false 받침 없음(영문 등 모르면 false) */
 function finalSound(word: string): boolean | 'rieul' {
   const text = word.trim()
-  // 시각(07:00)은 '시'로 읽어 받침이 없다
-  if (/\d{1,2}:\d{2}$/.test(text)) return false
+  // 시각은 분이 00이면 '7시'로 읽어 받침이 없고, 아니면 '6시 30분'으로 읽어 받침(ㄴ)이 있다
+  const time = /\d{1,2}:(\d{2})$/.exec(text)
+  if (time) return time[1] !== '00'
   const last = text.at(-1) ?? ''
   if (last in DIGIT_SOUND) return DIGIT_SOUND[last]
   const code = last.charCodeAt(0) - 0xac00

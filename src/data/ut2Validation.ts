@@ -14,11 +14,12 @@ import {
   type Ut2RoleId,
 } from './ut2Types'
 
-export type Ut2ValidationField = 'name' | 'activityName' | 'companionName' | 'actions' | 'conditions'
+export type Ut2ValidationField = 'name' | 'activityName' | 'time' | 'companionName' | 'actions' | 'conditions'
 
 /**
  * required 비어 있음 · tooLong 글자 수 초과 · duplicateName 다른 역할과 같은 이름
  * duplicateAction 같은 액션 두 번 · wrongCount 액션이 두 개가 아님 · missingCondition 조건을 고르지 않은 카드가 있음
+ * invalidTime 활동 시각이 'HH:MM'(24시간제 두 자리)이 아님
  */
 export type Ut2ValidationCode =
   | 'required'
@@ -27,6 +28,7 @@ export type Ut2ValidationCode =
   | 'duplicateAction'
   | 'wrongCount'
   | 'missingCondition'
+  | 'invalidTime'
 
 export interface Ut2ValidationIssue {
   field: Ut2ValidationField
@@ -43,6 +45,7 @@ export function getUt2ValidationMessage(issue: Ut2ValidationIssue): string {
     case 'required':
       if (issue.field === 'actions') return '액션을 골라 주세요.'
       if (issue.field === 'activityName') return '활동 이름을 입력해 주세요.'
+      if (issue.field === 'time') return '활동 시각을 골라 주세요.'
       return '역할 이름을 입력해 주세요.'
     case 'tooLong':
       return `${issue.limit}자까지 입력할 수 있어요.`
@@ -54,6 +57,8 @@ export function getUt2ValidationMessage(issue: Ut2ValidationIssue): string {
       return '액션을 2개 골라 주세요.'
     case 'missingCondition':
       return '모든 액션의 조건을 골라 주세요.'
+    case 'invalidTime':
+      return '시각을 다시 골라 주세요.'
   }
 }
 
@@ -68,13 +73,26 @@ export function countUt2Chars(text: string): number {
 }
 
 /** 이름 비교용. 앞뒤 공백과 대소문자를 무시한다 */
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
+
+/** 활동 시각이 24시간제 두 자리 'HH:MM'인지. 7:05처럼 한 자리 시, 24:00, 빈 값은 false */
+export function isUt2Time(value: string): boolean {
+  return TIME_PATTERN.test(value)
+}
+
+/** 휠에서 고른 시·분을 저장 형식으로 맞춘다. 예: formatUt2Time(6, 30) → '06:30'. 범위를 벗어나면 빈 문자열 */
+export function formatUt2Time(hour: number, minute: number): string {
+  if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) return ''
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+}
+
 function normalizeName(text: string): string {
   return text.trim().toLowerCase()
 }
 
 /**
  * 저장하기 전에 직접 입력 칸을 정리한다. saveUt2Role이 검증을 통과한 값을 이 함수로 바꿔 저장한다.
- * 역할 이름·활동 이름·함께하는 사람의 앞뒤 공백을 지우고, 함께하는 사람이 비면 null로 바꾼다.
+ * 역할 이름·활동 이름·활동 시각·함께하는 사람의 앞뒤 공백을 지우고, 함께하는 사람이 비면 null로 바꾼다.
  * (빈 문자열이 남으면 알리기에서 받는 사람이 "님"만 남는다)
  */
 export function normalizeUt2RoleDraft(draft: Ut2RoleDraft): Ut2RoleDraft {
@@ -83,6 +101,7 @@ export function normalizeUt2RoleDraft(draft: Ut2RoleDraft): Ut2RoleDraft {
     ...draft,
     name: draft.name.trim(),
     activityName: draft.activityName.trim(),
+    time: draft.time.trim(),
     companionName: companion === '' ? null : companion,
   }
 }
@@ -106,6 +125,10 @@ export function validateUt2RoleDraft(draft: Ut2RoleDraft, otherRole?: Ut2RoleDra
   else if (activityLength > UT2_TEXT_LIMITS.activityName) {
     issues.push({ field: 'activityName', code: 'tooLong', limit: UT2_TEXT_LIMITS.activityName })
   }
+
+  const time = draft.time?.trim() ?? ''
+  if (time === '') issues.push({ field: 'time', code: 'required' })
+  else if (!isUt2Time(time)) issues.push({ field: 'time', code: 'invalidTime' })
 
   if (draft.companionName !== null && countUt2Chars(draft.companionName) > UT2_TEXT_LIMITS.companionName) {
     issues.push({ field: 'companionName', code: 'tooLong', limit: UT2_TEXT_LIMITS.companionName })
