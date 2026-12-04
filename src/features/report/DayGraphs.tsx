@@ -1,5 +1,5 @@
 import { Chart, Label, Legend } from './ChartParts'
-import { arcPath, INK, offsets, percent, polar, wedgePath } from './chartTheme'
+import { arcPath, INK, offsets, percent, polar, textWidth, wedgePath } from './chartTheme'
 import type { ReportContext } from './reportContext'
 import { todayOf, focusOf, LOAD, UNIT } from './dayData'
 
@@ -29,7 +29,7 @@ export function TodayRings({ ctx }: { ctx: ReportContext }) {
         {[
           { label: '끝냄', value: `${t.done}개 · ${percent(t.done, t.total)}%`, color: INK.brand },
           { label: '못 함', value: `${t.missed}개`, color: INK.mutedStrong },
-          ...(t.locked > 0 ? [{ label: '잠금', value: `${t.locked}개`, color: INK.brandMid }] : []),
+          ...(t.locked > 0 ? [{ label: '고정 일정', value: `${t.locked}개`, color: INK.brandMid }] : []),
         ].map((row, index) => (
           <g key={row.label}>
             <circle cx={206} cy={68 + index * 32} r={5} style={{ fill: row.color }} />
@@ -53,7 +53,7 @@ export function TodayBar({ ctx }: { ctx: ReportContext }) {
   const unit = width / t.total
   const segments = [
     { label: '끝냄', count: t.done - t.locked, color: INK.brand },
-    { label: '잠금 끝냄', count: t.locked, color: INK.brandMid },
+    { label: '고정 일정 끝냄', count: t.locked, color: INK.brandMid },
     { label: '못 함', count: t.missed, color: INK.muted },
   ].filter((segment) => segment.count > 0)
   const starts = offsets(segments.map((segment) => segment.count * unit))
@@ -62,7 +62,8 @@ export function TodayBar({ ctx }: { ctx: ReportContext }) {
       <Label x={left} y={36} size={28} weight={700} color={INK.text}>
         {`${percent(t.done, t.total)}%`}
       </Label>
-      <Label x={left + 74} y={34} size={12}>
+      {/* 100%처럼 숫자가 길어져도 옆 글자를 덮지 않게 숫자 폭만큼 띄운다 */}
+      <Label x={left + textWidth(`${percent(t.done, t.total)}%`, 28) + 12} y={34} size={12}>
         {`${t.total}개 중 ${t.done}개 끝냄`}
       </Label>
       {segments.map((segment, index) => {
@@ -87,7 +88,7 @@ export function FocusBars({ ctx }: { ctx: ReportContext }) {
   const base = 160
   const scale = 1.2
   return (
-    <Chart height={190} label="2시간 구간별 완료율">
+    <Chart height={190} label="2시간 구간별 끝낸 비율">
       <line x1={16} x2={308} y1={base - FOCUS_AVG * scale} y2={base - FOCUS_AVG * scale} strokeDasharray="4 4" style={{ stroke: INK.mutedStrong }} />
       <Label x={16} y={base - FOCUS_AVG * scale - 6} size={10}>
         {`평균 ${FOCUS_AVG}%`}
@@ -119,7 +120,7 @@ export function FocusClock({ ctx }: { ctx: ReportContext }) {
   const cx = 110
   const cy = 108
   return (
-    <Chart height={216} label="하루 24시간 시계 위의 구간별 완료율">
+    <Chart height={216} label="하루 24시간 시계 위의 구간별 끝낸 비율">
       <circle cx={cx} cy={cy} r={30} style={{ fill: INK.brandFaint }} />
       {FOCUS.map((item) => {
         const peak = item === FOCUS_PEAK
@@ -160,7 +161,10 @@ export function LoadBars() {
   const ratio = Math.round((LOAD.todayHours / LOAD.usualHours) * 10) / 10
   const drop = LOAD.nextDayUsual - LOAD.nextDayAfterBusy
   return (
-    <Chart height={214} label={`오늘은 평소의 ${ratio}배 바빴고 바쁜 날 다음 날 완료율은 ${drop}%p 낮았어요`}>
+    <Chart
+      height={214}
+      label={`오늘 계획한 시간은 ${LOAD.todayHours}시간으로 평소 ${LOAD.usualHours}시간보다 많아요. 바쁜 날 다음 날에는 끝낸 비율이 ${LOAD.nextDayUsual}%에서 ${LOAD.nextDayAfterBusy}%로 떨어졌어요`}
+    >
       <Label x={16} y={20} size={12} weight={600} color={INK.text}>
         오늘 계획한 시간
       </Label>
@@ -183,7 +187,7 @@ export function LoadBars() {
       </Label>
       <line x1={16} x2={304} y1={112} y2={112} style={{ stroke: INK.line }} />
       <Label x={16} y={136} size={12} weight={600} color={INK.text}>
-        다음 날 완료율
+        다음 날 끝낸 비율
       </Label>
       {[
         { label: '보통 날 다음', value: LOAD.nextDayUsual, color: INK.brandSoft },
@@ -268,7 +272,7 @@ export function UnitBars() {
   ]
   const base = 160
   return (
-    <Chart height={196} label="90분 한 번과 45분 두 번의 완료율 비교">
+    <Chart height={196} label="90분 한 번과 45분 두 번의 끝낸 비율 비교">
       {rows.map((row, index) => {
         const x = 70 + index * 110
         const h = row.value * 1.3
