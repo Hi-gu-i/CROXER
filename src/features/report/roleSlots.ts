@@ -1,7 +1,7 @@
 import { percent } from './chartTheme'
 import { topic } from './reportContext'
 import type { ReportSlot } from './reportSlotTypes'
-import { OVERVIEW, FOCUS_BY_ROLE, DAYS, HOURS_BY_ROLE, EDITOR, roleAt, peakDayOf, dayTotals, mostEdited } from './roleData'
+import { OVERVIEW, focusOf, DAYS, HOURS_BY_ROLE, EDITOR, roleAt, peakDayOf, dayTotals, mostEdited } from './roleData'
 import { OverviewCards, OverviewDots, EvidenceStairs, EvidencePyramid, FocusHeatmap, FocusClocks, RhythmRows, RhythmRadar, ShareBars, ShareArea, AcceptStacked, AcceptRings } from './RoleGraphs'
 
 export const ROLE_SLOTS: ReportSlot[] = [
@@ -31,9 +31,9 @@ export const ROLE_SLOTS: ReportSlot[] = [
     id: 'R-01',
     report: 'role',
     title: '집중 시간대',
-    content: (ctx) => ctx.roles.map((role, index) => `${role.name} ${FOCUS_BY_ROLE[index].peak}`).join(' · '),
+    content: (ctx) => ctx.roles.map((role, index) => `${role.name} ${focusOf(ctx, index).peak}`).join(' · '),
     questionCard: 'R-Q1',
-    question: (ctx) => `${roleAt(ctx, EDITOR).name}일 때 ${FOCUS_BY_ROLE[EDITOR].peak} 집중, 맞나요?`,
+    question: (ctx) => `${roleAt(ctx, EDITOR).name}일 때 ${focusOf(ctx, Math.min(EDITOR, ctx.roles.length - 1)).peak} 집중, 맞나요?`,
     choices: () => ['맞아요', '아니에요'],
     a: { source: 'G-01-c', kind: '히트맵', Graph: FocusHeatmap },
     b: { source: 'R-01-2', kind: '미니 시계', Graph: FocusClocks },

@@ -1,4 +1,5 @@
 import type { ReportContext } from './reportContext'
+import { hourOf } from './reportContext'
 
 /* ── D-00 오늘 요약 ───────────────────────────────── */
 
@@ -11,7 +12,7 @@ export function todayOf(ctx: ReportContext) {
 
 /* ── D-01 집중 시간대 ─────────────────────────────── */
 
-export const FOCUS = [
+const FOCUS_SAMPLE = [
   { start: 7, value: 40 },
   { start: 9, value: 55 },
   { start: 11, value: 50 },
@@ -22,9 +23,25 @@ export const FOCUS = [
   { start: 21, value: 86 },
 ]
 
-export const FOCUS_AVG = Math.round(FOCUS.reduce((sum, item) => sum + item.value, 0) / FOCUS.length)
-
-export const FOCUS_PEAK = FOCUS.reduce((best, item) => (item.value > best.value ? item : best))
+/**
+ * 2시간 구간(7~21시 시작)별 완료율. 둘째 역할(문장 속 활동)의 시각을 고른 2차 체험이면
+ * 그 시각이 든 구간이 가장 높게 나오도록 만든다. 내 시간과 어긋난 시간을 권하지 않기 위해서다.
+ */
+export function focusOf(ctx: ReportContext) {
+  const hour = hourOf(ctx.roles[1] ?? ctx.roles[0])
+  const items =
+    hour === null
+      ? FOCUS_SAMPLE
+      : FOCUS_SAMPLE.map((item) => {
+          // 구간을 짝수 시(6~20시)로 맞춰 역할 리포트의 집중 시간대(예: 12–14시)와 같은 말을 쓴다
+          const start = item.start - 1
+          const distance = Math.abs(Math.floor(hour / 2) - start / 2)
+          return { start, value: distance === 0 ? 86 : Math.max(35, 64 - distance * 8) }
+        })
+  const avg = Math.round(items.reduce((sum, item) => sum + item.value, 0) / items.length)
+  const peak = items.reduce((best, item) => (item.value > best.value ? item : best))
+  return { items, avg, peak, own: hour !== null }
+}
 
 /* ── D-03 부하 회복 ───────────────────────────────── */
 

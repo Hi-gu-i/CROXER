@@ -1,5 +1,5 @@
 import { getRoles } from '../../data/utStore'
-import { getUt2Progress, getUt2Role } from '../../data/ut2Store'
+import { getUt2Progress, getUt2Role, getUt2RoleTime } from '../../data/ut2Store'
 import { UT2_ROLE_IDS } from '../../data/ut2Types'
 import { useUt2Session } from '../../data/useUt2Session'
 import type { ReportTone } from './chartTheme'
@@ -10,6 +10,8 @@ export interface ReportRole {
   /** 그 역할의 대표 활동. 문장 속 '편집', '회의' 자리에 들어간다 */
   activity: string
   tone: ReportTone
+  /** 체험에서 고른 활동 시각(예: '12:00'). 1차 가상 역할은 null */
+  time: string | null
 }
 
 export interface ReportContext {
@@ -56,6 +58,7 @@ export function useReportContext(): ReportContext {
       name: role.name,
       activity: role.activityName,
       tone: UT2_TONES[index] ?? 'mint',
+      time: getUt2RoleTime(role.id) || null,
     }))
     const progress = getUt2Progress()
     return {
@@ -71,9 +74,13 @@ export function useReportContext(): ReportContext {
     name: role.name,
     activity: UT1_ACTIVITIES[role.id] ?? role.name,
     tone: UT1_TONES[role.id] ?? 'mint',
+    time: null,
   }))
   return { roles, acts: actsOf(roles), seed: 'ut1', today: null }
 }
+
+/** 역할 시각의 시(0~23). 시각이 없으면 null */
+export const hourOf = (role: ReportRole | undefined) => (role?.time ? Number(role.time.slice(0, 2)) : null)
 
 function actsOf(roles: ReportRole[]): [string, string, string] {
   const first = roles[0]?.activity ?? '회의'

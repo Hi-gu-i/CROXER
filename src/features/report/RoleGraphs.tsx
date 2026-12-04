@@ -1,7 +1,7 @@
 import { Chart, Label, Legend, RoleChip } from './ChartParts'
 import { arcPath, INK, offsets, percent, polar, textWidth, TONE } from './chartTheme'
 import type { ReportContext } from './reportContext'
-import { OVERVIEW, FOCUS_BY_ROLE, DAYS, HOURS_BY_ROLE, ACCEPT_BY_ROLE, ACCEPT_KINDS, examplesOf, EDITOR, roleAt, noteOf, evidenceOf, dayTotals } from './roleData'
+import { OVERVIEW, focusOf, DAYS, HOURS_BY_ROLE, ACCEPT_BY_ROLE, ACCEPT_KINDS, examplesOf, EDITOR, roleAt, noteOf, evidenceOf, dayTotals } from './roleData'
 import g from './report-graphs.module.css'
 
 export function OverviewCards({ ctx }: { ctx: ReportContext }) {
@@ -175,7 +175,7 @@ export function FocusHeatmap({ ctx }: { ctx: ReportContext }) {
             <Label x={left - 8} y={y + 18} anchor="end" size={11} weight={600} color={tone.text}>
               {role.name.length > 7 ? `${role.name.slice(0, 7)}…` : role.name}
             </Label>
-            {FOCUS_BY_ROLE[row].values.map((value, col) => (
+            {focusOf(ctx, row).values.map((value, col) => (
               <rect
                 key={col}
                 x={left + col * cell}
@@ -200,7 +200,7 @@ export function FocusClocks({ ctx }: { ctx: ReportContext }) {
     <Chart height={156} label="역할별 집중 시간 미니 시계">
       {ctx.roles.map((role, index) => {
         const tone = TONE[role.tone]
-        const focus = FOCUS_BY_ROLE[index]
+        const focus = focusOf(ctx, index)
         const cx = gap * index + gap / 2
         const cy = 62
         return (

@@ -207,11 +207,11 @@ export function RepeatPetals() {
   )
 }
 
-export function DurationBars() {
+export function DurationBars({ ctx }: { ctx: ReportContext }) {
   const base = 160
   const scale = 0.7
   return (
-    <Chart height={210} label={`편집 계획 ${minutesLabel(EDIT_PLAN)}, 실제 ${minutesLabel(EDIT_ACTUAL)}`}>
+    <Chart height={210} label={`${ctx.acts[1]} 계획 ${minutesLabel(EDIT_PLAN)}, 실제 ${minutesLabel(EDIT_ACTUAL)}`}>
       <Label x={16} y={20} size={12} weight={600} color={INK.text}>
         {`계획 ${minutesLabel(EDIT_PLAN)} → 실제 ${minutesLabel(EDIT_ACTUAL)}`}
       </Label>
@@ -245,7 +245,7 @@ export function DurationBars() {
   )
 }
 
-export function DurationArea() {
+export function DurationArea({ ctx }: { ctx: ReportContext }) {
   const left = 40
   const step = 62
   const base = 176
@@ -260,7 +260,7 @@ export function DurationArea() {
   const last = points[points.length - 1]
   const area = `M${left} ${base} ${points.map((p) => `L${p.x} ${p.actual}`).join(' ')} L${last.x} ${base} Z`
   return (
-    <Chart height={220} label={`편집 누적 시간: 계획 ${minutesLabel(EDIT_PLAN)}, 실제 ${minutesLabel(EDIT_ACTUAL)}`}>
+    <Chart height={220} label={`${ctx.acts[1]} 누적 시간: 계획 ${minutesLabel(EDIT_PLAN)}, 실제 ${minutesLabel(EDIT_ACTUAL)}`}>
       <path d={area} style={{ fill: INK.brandSoft }} />
       <polyline points={points.map((p) => `${p.x},${p.actual}`).join(' ')} fill="none" strokeWidth={2.5} style={{ stroke: INK.brand }} />
       <polyline points={points.map((p) => `${p.x},${p.plan}`).join(' ')} fill="none" strokeWidth={2} strokeDasharray="5 4" style={{ stroke: INK.mutedStrong }} />
@@ -328,7 +328,7 @@ export function DelayChain({ ctx }: { ctx: ReportContext }) {
   ]
   const width = 288
   return (
-    <Chart height={156} label="회의가 길어진 다음 날과 다른 날의 지연 비율">
+    <Chart height={156} label={`${subject(ctx.acts[0])} 길어진 다음 날과 다른 날의 지연 비율`}>
       {rows.map((row, index) => {
         const y = 22 + index * 58
         const rate = percent(row.delayed, row.days)
