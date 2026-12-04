@@ -579,7 +579,7 @@
   background: var(--color-gray-900);
   color: var(--color-text-inverse);
   font: var(--type-ios-caption-large-font);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -640,7 +640,7 @@
 
 .componentNumber {
   color: var(--color-text-primary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-family-sans);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -709,5 +709,5 @@
 }
 
 .questionCard {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-family-sans);
 }
