@@ -1,28 +1,21 @@
-.backdrop {
+.screen {
   position: absolute;
   inset: 0;
   z-index: 12;
-  display: grid;
-  place-items: center;
-  padding: var(--padding-ios-x);
-  background: var(--color-opacity-black-600);
+  background: var(--color-blue-900);
+  color: var(--color-text-inverse);
 }
 
-.panel {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.content {
+  display: grid;
+  grid-template-rows: auto 1fr;
   width: 100%;
-  max-width: 343px;
-  padding: var(--padding-400);
-  border-radius: var(--radius-card-lg);
-  background: var(--color-surface-default);
-  color: var(--color-text-primary);
-  text-align: center;
+  height: 100%;
+  padding: 62px var(--padding-ios-x) var(--padding-ios-x);
 }
 
 .close {
-  align-self: flex-end;
+  justify-self: end;
   display: grid;
   place-items: center;
   width: 44px;
@@ -30,49 +23,33 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-icon-default);
+  background: var(--color-opacity-white-200);
+  color: var(--color-icon-inverse);
   cursor: pointer;
 }
 
-.content {
+.message {
+  align-self: center;
   display: grid;
-  justify-items: center;
-  gap: var(--gap-200);
-  padding: var(--padding-300) 0 var(--padding-500);
+  gap: var(--gap-300);
+  padding-bottom: 106px;
 }
 
 .eyebrow {
-  color: var(--color-text-brand);
+  color: var(--color-blue-200);
   font: var(--type-ios-body-accent-font);
 }
 
-.icon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-control);
-  background: var(--color-bg-brand-subtle);
-  color: var(--color-icon-brand);
-}
-
-.content h1 {
+.message h1 {
   margin: 0;
-  font: var(--type-ios-title-medium-font);
-  letter-spacing: var(--type-ios-title-medium-tracking);
-}
-
-.content p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--type-ios-body-medium-font);
-  letter-spacing: var(--type-ios-body-medium-tracking);
-  line-height: 1.6;
+  font-size: clamp(28px, 7vw, 36px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
   word-break: keep-all;
 }
 
-.panel :is(button):focus-visible {
-  outline: 2px solid var(--color-text-brand);
+.close:focus-visible {
+  outline: 2px solid var(--color-text-inverse);
   outline-offset: 2px;
 }
