@@ -1,11 +1,4 @@
 .notifyContent { display: grid; gap: var(--gap-xs); min-width: 0; }
-.activityLabel {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: var(--type-ios-body-accent-font);
-  letter-spacing: var(--type-ios-body-accent-tracking);
-  overflow-wrap: anywhere;
-}
 .stack { display: grid; gap: var(--gap-300); }
 .draftHead {
   display: flex;
