@@ -1,8 +1,11 @@
 import { minutesLabel, percent } from './chartTheme'
 import { object, subject, topic } from './reportContext'
 import type { ReportSlot } from './reportSlotTypes'
-import { WEEK_AVG, LOW_DAYS, LOW_LABEL, THIS_WEEK, LAST_WEEK, EDIT_PLAN, EDIT_ACTUAL, EDIT_RATIO, DELAY_TOTAL, CHAIN, RAIN, SUN_AVG, RAIN_AVG } from './weekData'
+import { WEEK_AVG, LOW_DAYS, THIS_WEEK, LAST_WEEK, EDIT_PLAN, EDIT_ACTUAL, EDIT_RATIO, DELAY_TOTAL, CHAIN, RAIN, SUN_AVG, RAIN_AVG } from './weekData'
 import { WeekRings, WeekBars, DayBars, DayCircles, RepeatHeatmap, RepeatPetals, DurationBars, DurationArea, DelayDonut, DelayChain, WeatherBars, WeatherCalendar } from './WeekGraphs'
+
+/** 끝낸 비율이 낮았던 요일. 문장마다 같은 말을 쓴다(예: 목요일과 토요일) */
+const LOW_DAYS_NAME = LOW_DAYS.map((d) => `${d.day}요일`).join('과 ')
 
 export const WEEK_SLOTS: ReportSlot[] = [
   {
@@ -12,7 +15,7 @@ export const WEEK_SLOTS: ReportSlot[] = [
     content: () =>
       `이번 주 할 일 ${THIS_WEEK.total}개 중 ${THIS_WEEK.done}개(${percent(THIS_WEEK.done, THIS_WEEK.total)}%)를 끝냈어요. 지난주(${LAST_WEEK.total}개 중 ${LAST_WEEK.done}개)보다 ${THIS_WEEK.done - LAST_WEEK.done}개 더 끝냈어요`,
     questionCard: 'W-Q5',
-    question: () => `끝낸 비율이 낮았던 ${LOW_LABEL}에는 다음 주 일정을 덜 넣을까요?`,
+    question: () => `끝낸 비율이 낮았던 ${LOW_DAYS_NAME}에는 다음 주 일정을 덜 넣을까요?`,
     choices: () => ['덜 넣기', '그대로'],
     a: { source: 'W-00-2', kind: '겹 링', Graph: WeekRings },
     b: { source: 'W-00-3', kind: '가로 막대', Graph: WeekBars },
@@ -21,9 +24,9 @@ export const WEEK_SLOTS: ReportSlot[] = [
     id: 'W-02.1',
     report: 'week',
     title: '요일별로 끝낸 비율',
-    content: () => `${LOW_DAYS.map((d) => `${d.day}요일`).join('과 ')}에는 할 일을 끝낸 비율이 이번 주 평균(${WEEK_AVG}%)보다 낮았어요`,
+    content: () => `${LOW_DAYS_NAME}에는 할 일을 끝낸 비율이 이번 주 평균(${WEEK_AVG}%)보다 낮았어요`,
     questionCard: null,
-    question: () => `${LOW_DAYS.map((d) => `${d.day}요일`).join('과 ')}에는 다음 주 일정을 덜 넣을까요?`,
+    question: () => `${LOW_DAYS_NAME}에는 다음 주 일정을 덜 넣을까요?`,
     choices: () => ['덜 넣기', '그대로'],
     a: { source: 'G-02-a', kind: '막대', Graph: DayBars },
     b: { source: 'W-02-4', kind: '요일별 원', Graph: DayCircles },

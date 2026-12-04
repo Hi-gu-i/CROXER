@@ -1,5 +1,5 @@
 import { Chart, Label, Legend } from './ChartParts'
-import { arcPath, INK, offsets, percent, polar, wedgePath } from './chartTheme'
+import { arcPath, INK, offsets, percent, polar, textWidth, wedgePath } from './chartTheme'
 import type { ReportContext } from './reportContext'
 import { todayOf, focusOf, LOAD, UNIT } from './dayData'
 
@@ -62,7 +62,8 @@ export function TodayBar({ ctx }: { ctx: ReportContext }) {
       <Label x={left} y={36} size={28} weight={700} color={INK.text}>
         {`${percent(t.done, t.total)}%`}
       </Label>
-      <Label x={left + 74} y={34} size={12}>
+      {/* 100%처럼 숫자가 길어져도 옆 글자를 덮지 않게 숫자 폭만큼 띄운다 */}
+      <Label x={left + textWidth(`${percent(t.done, t.total)}%`, 28) + 12} y={34} size={12}>
         {`${t.total}개 중 ${t.done}개 끝냄`}
       </Label>
       {segments.map((segment, index) => {
@@ -160,7 +161,10 @@ export function LoadBars() {
   const ratio = Math.round((LOAD.todayHours / LOAD.usualHours) * 10) / 10
   const drop = LOAD.nextDayUsual - LOAD.nextDayAfterBusy
   return (
-    <Chart height={214} label={`오늘은 평소의 ${ratio}배 바빴고 바쁜 날 다음 날 끝낸 비율은 ${drop}%p 낮았어요`}>
+    <Chart
+      height={214}
+      label={`오늘 계획한 시간은 ${LOAD.todayHours}시간으로 평소 ${LOAD.usualHours}시간보다 많아요. 바쁜 날 다음 날에는 끝낸 비율이 ${LOAD.nextDayUsual}%에서 ${LOAD.nextDayAfterBusy}%로 떨어졌어요`}
+    >
       <Label x={16} y={20} size={12} weight={600} color={INK.text}>
         오늘 계획한 시간
       </Label>

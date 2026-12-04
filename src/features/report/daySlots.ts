@@ -11,6 +11,8 @@ export const DAY_SLOTS: ReportSlot[] = [
     title: '오늘 요약',
     content: (ctx) => {
       const t = todayOf(ctx)
+      // 리포트는 보통 다 마친 뒤 열어서, 못 한 일이 없으면 '0개는 못 했어요' 대신 다 끝냈다고 말한다
+      if (t.missed === 0) return `오늘 할 일 ${t.total}개를 모두 끝냈어요`
       return `오늘 할 일 ${t.total}개 중 ${t.done}개(${percent(t.done, t.total)}%)를 끝냈고, ${t.missed}개는 못 했어요`
     },
     questionCard: 'D-Q1',
