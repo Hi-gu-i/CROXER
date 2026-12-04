@@ -77,8 +77,30 @@ function Transition({ finishedCardId, onKeep, onHome }: { finishedCardId: Ut2Car
     roleName: role.name,
     activity: role.activityName,
   })
-  return <Ut2Handoff from={side(from)} to={side(to)} result={getUt2Result(finishedCardId)?.summary}
+  return <Ut2Handoff from={side(from)} to={side(to)}
     onContinue={advance} onKeep={onKeep} onHome={onHome} />
+}
+
+function CompletedAction({ cardId }: { cardId: Ut2CardId }) {
+  const input = getUt2BlockInput(cardId)
+  const result = getUt2Result(cardId)
+  if (!input || !result) return null
+  return <section className={styles.actionShell} aria-label="완료한 액션">
+    <div className={styles.actionScroll}>
+      <div className={styles.actionBody}>
+        <div className={styles.actionContext}>
+          <p className={styles.actionProgress}>오늘의 액션 {input.card.position}/{getUt2Progress().total}</p>
+          <div className={styles.actionLabel}>
+            <ActionIcon action={input.card.action} size={20} />
+            <span>{input.role.activityName}</span>
+            <span aria-hidden="true">·</span>
+            <span>{labelFor(input.card.action)}</span>
+          </div>
+        </div>
+        <Ut2ResultLine roleId={input.role.id} roleName={input.role.name} summary={result.summary} />
+      </div>
+    </div>
+  </section>
 }
 
 const onboardingBack = { roleA: null, roleB: 'roleA', actions: 'roleB', conditions: 'actions' } as const
@@ -152,11 +174,11 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     mainRef={focusTarget}
     mainClassName={reportOpen ? `${appStyles.screen} ${appStyles.screenWithTabBar}`
       : showHome ? `${homeStyles.scroll} ${appStyles.screenWithTabBar}`
-        : isAction || isSchedule ? styles.actionViewport : styles.page}
+        : isAction || isSchedule || showTransition ? styles.actionViewport : styles.page}
     homeStyle={showHome ? homeStyles.frame : undefined}
     header={reportOpen ? {
       roleLabel: 'CROXER', roleTone: 'neutral', backLabel: '홈으로', onBackClick: () => setReportOpen(false),
-    } : showHome || showTransition ? undefined : {
+    } : showHome ? undefined : {
       roleLabel: header, roleTone: tone, onBackClick: back,
       onHomeClick: canGoHome ? () => setHome('resume') : undefined,
     }}
@@ -169,6 +191,8 @@ export default function Ut2Experience({ devicePreview = false, initialHome = fal
     {showHome && <Ut2Home firstStart={home === 'start'} onResume={() => setHome(null)} onOpenReport={() => setReportOpen(true)} />}
     {position.screen === 'action'
       ? <ActiveBlock key={position.cardId} cardId={position.cardId} paused={showHome || reportOpen} />
+      : showTransition && position.screen === 'transition'
+        ? <CompletedAction cardId={position.finishedCardId} />
       : isSchedule
         ? (!showHome && !reportOpen && <Ut2ScheduleShell key={position.screen}>{content}</Ut2ScheduleShell>)
         : <div hidden={showHome || reportOpen}><div className={styles.body}>{content}</div></div>}
