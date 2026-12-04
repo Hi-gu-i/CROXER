@@ -15,7 +15,7 @@ export function Ut2TaskIntro({ onClose }: { onClose: () => void }) {
         <IconClose size={24} aria-hidden="true" />
       </button>
       <div className={styles.message}>
-        <h1 id="ut2-task-intro-title">홈의 큰 카드를 눌러 시작한 뒤<br />4가지 활동을 모두 완료해 주세요.</h1>
+        <h1 id="ut2-task-intro-title">홈 화면의 메인 카드를 눌러<br />활동 4가지를 모두 완료해주세요.</h1>
       </div>
     </section>
   </div>
