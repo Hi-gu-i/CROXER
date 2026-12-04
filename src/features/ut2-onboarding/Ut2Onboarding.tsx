@@ -1,6 +1,6 @@
 import { useState, type ComponentPropsWithoutRef, type FormEvent } from 'react'
 import { getUt2Cards, getUt2ReasonChoices, getUt2RecipientChoices, getUt2Role, getUt2RoleDraft, saveUt2Actions, saveUt2Conditions, saveUt2Position, saveUt2Role, suggestUt2ActivityName } from '../../data/ut2Store'
-import { UT2_ACTIONS, UT2_CHECKLIST_TIMINGS, UT2_CHOOSE_PRIORITIES, UT2_ROLE_IDS, UT2_ROLE_KINDS, UT2_TEXT_LIMITS, UT2_TIME_SLOTS, type Ut2ActionCondition, type Ut2ActionKind, type Ut2CardId, type Ut2OnboardingStep, type Ut2RoleDraft, type Ut2RoleId } from '../../data/ut2Types'
+import { UT2_ACTIONS, UT2_CHECKLIST_TIMINGS, UT2_CHOOSE_PRIORITIES, UT2_ROLE_IDS, UT2_ROLE_KINDS, UT2_DEFAULT_TIME, UT2_TEXT_LIMITS, type Ut2ActionCondition, type Ut2ActionKind, type Ut2CardId, type Ut2OnboardingStep, type Ut2RoleDraft, type Ut2RoleId } from '../../data/ut2Types'
 import { getUt2ValidationMessage, validateUt2Actions, validateUt2Conditions, validateUt2RoleDraft, type Ut2ValidationIssue } from '../../data/ut2Validation'
 import { Button, Card } from '../../components'
 import { IconDown } from '../../icons'
@@ -33,7 +33,7 @@ function SelectControl(props: ComponentPropsWithoutRef<'select'>) {
 function RoleForm({ id, next }: { id: Ut2RoleId; next: Ut2OnboardingStep }) {
   const original = getUt2RoleDraft(id)
   const [draft, setDraft] = useState<Ut2RoleDraft>(() => original ?? {
-    id, name: '', activityName: '', kind: 'exercise', timeSlot: 'morning', companionName: null,
+    id, name: '', activityName: '', kind: 'exercise', time: UT2_DEFAULT_TIME, companionName: null,
   })
   const [custom, setCustom] = useState(Boolean(original && original.activityName !== suggestUt2ActivityName(original.name, original.kind)))
   const [touched, setTouched] = useState(false)
@@ -72,9 +72,8 @@ function RoleForm({ id, next }: { id: Ut2RoleId; next: Ut2OnboardingStep }) {
         <input value={draft.activityName} onBlur={() => setTouched(true)} onChange={e => { setCustom(true); setDraft({ ...draft, activityName: e.target.value }) }} />
       </label>
       <label className={styles.field}>활동 시각
-        <SelectControl value={draft.timeSlot} onChange={e => setDraft({ ...draft, timeSlot: e.target.value as Ut2RoleDraft['timeSlot'] })}>
-          {UT2_TIME_SLOTS.map(slot => <option value={slot.id} key={slot.id}>{slot.label} · {slot.time}</option>)}
-        </SelectControl>
+        {/* 임시: 데이터 형식(time 'HH:MM')에 맞춘 기본 시간 칸. 민선 님 휠 UI로 바뀔 자리(이슈 #167) */}
+        <input type="time" step={60} required value={draft.time} onBlur={() => setTouched(true)} onChange={e => { setTouched(true); setDraft({ ...draft, time: e.target.value }) }} />
       </label>
       <label className={styles.field}>함께하는 사람 <small>선택 · {UT2_TEXT_LIMITS.companionName}자 이내</small>
         <input value={draft.companionName ?? ''} onChange={e => setDraft({ ...draft, companionName: e.target.value })} />
