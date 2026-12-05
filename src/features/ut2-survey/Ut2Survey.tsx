@@ -23,7 +23,8 @@ function participantId(): string | null {
 
 /**
  * 리포트를 다 본 뒤 여는 마무리 설문. 시작 설정처럼 한 화면에 한 단계씩 넘어간다.
- * 설문이 열려 있는 동안은 하단 탭을 숨기고, 그 자리에 '다음' 버튼을 둔다(ut2-survey.module.css의 data-ut2-survey 규칙).
+ * 설문이 열려 있는 동안은 하단 탭을 숨기고, 그 자리에 '이전'·'다음' 버튼을 둔다(ut2-survey.module.css의 data-ut2-survey 규칙).
+ * 두 번째 단계부터 '이전'으로 앞 단계에 돌아가 고른 답을 바꿀 수 있다.
  * 마친 화면이 UT의 끝이라 돌아가는 버튼을 두지 않는다. 대신 고른 답 요약을 보여 줘서 캡처로도 답을 남길 수 있게 한다.
  * 단계마다 카드 두 장 중 하나만 고르고, '다음'을 누르면 고른 값을 Clarity 태그로 남긴다(기록이 꺼져 있으면 남기지 않음).
  * 고른 값은 화면 안에서만 들고 있고 브라우저 저장소에는 쓰지 않는다.
@@ -58,6 +59,13 @@ export function Ut2Survey({ ctx }: Ut2SurveyProps) {
       return
     }
     setIndex((value) => value + 1)
+  }
+
+  // 앞 단계로 돌아가 고친다. 고른 답은 그대로 남아 있어서 바꾸고 다시 '다음'을 누르면 새 값으로 다시 남긴다
+  function back() {
+    if (index === 0) return
+    trackUt2Event('survey:back')
+    setIndex((value) => value - 1)
   }
 
   if (done) {
@@ -131,6 +139,11 @@ export function Ut2Survey({ ctx }: Ut2SurveyProps) {
       </div>
 
       <div className={styles.footer}>
+        {index > 0 && (
+          <Button variant="secondary" className={styles.backButton} onClick={back}>
+            이전
+          </Button>
+        )}
         <Button fullWidth disabled={!picked} onClick={next}>
           {isLast ? '설문 마치기' : '다음'}
         </Button>

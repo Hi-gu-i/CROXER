@@ -122,13 +122,21 @@
   bottom: 0;
   z-index: 1;
   margin: auto calc(-1 * var(--padding-ios-x)) 0;
+  display: flex;
+  gap: var(--gap-150);
   padding: var(--padding-300) var(--padding-ios-x) var(--padding-ios-x);
   background: var(--color-bg-subtle);
 }
 
+/* '이전'은 내용만큼, '다음'이 남은 폭을 채운다 */
+.backButton {
+  flex: 0 0 auto;
+  min-width: 96px;
+}
+
 /* 설문이 열려 있는 동안 하단 탭을 숨기고, 탭 자리만큼 비워 두던 아래 여백을 없앤다.
-   하단 탭(Ut2TabBar)·화면 틀은 민선 담당 파일이라 고치지 않고, 설문이 화면에 있을 때만 이 규칙이 걸린다 */
-:global([data-ut2-frame]:has([data-ut2-survey]) nav[aria-label='하단 탭']) {
+   하단 탭(Ut2TabBar)·화면 틀은 민선 담당 파일이라 고치지 않고, 하단 탭의 고정 이름표 data-ut2-tabbar(#182)로 찾는다 */
+:global([data-ut2-frame]:has([data-ut2-survey]) [data-ut2-tabbar]) {
   display: none;
 }
 
