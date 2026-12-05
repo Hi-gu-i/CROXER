@@ -50,7 +50,7 @@ export function ReportPage({ initialSurveyGuide = false }: { initialSurveyGuide?
     tagUt2Analytics(`rq_${slotId}`, value)
   }
 
-  if (surveyOpen) return <Ut2Survey ctx={ctx} />
+  if (surveyOpen) return <Ut2Survey ctx={ctx} reportAnswers={answers} />
 
   return (
     <section className={styles.page} aria-labelledby="report-title">
