@@ -15,6 +15,8 @@
 .stage section { background: var(--color-surface-default); }
 .stage section [class*="_laneTitle"] {
   white-space: normal;
+  word-break: keep-all;
+  /* 띄어쓰기 없는 긴 입력만 칸 밖으로 넘치지 않도록 나눈다. */
   overflow-wrap: anywhere;
   padding-inline: var(--gap-100);
 }
