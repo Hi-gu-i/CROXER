@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../components'
 import { tagUt2Analytics, trackUt2Event } from '../../data/ut2Analytics'
+import { saveUt2SurveyResult } from '../../data/ut2SurveyResult'
 import type { ReportContext } from '../report/reportContext'
 import { Steps } from '../ut2-action/Ut2Design'
 import { SurveyChoiceCard } from './SurveyChoiceCard'
@@ -9,6 +10,8 @@ import styles from './ut2-survey.module.css'
 
 interface Ut2SurveyProps {
   ctx: ReportContext
+  /** 리포트 그래프 아래 질문에 고른 답(자리 번호 → 답). 설문을 마칠 때 결과와 함께 저장한다 */
+  reportAnswers?: Readonly<Record<string, string>>
 }
 
 /** 화면 순서대로 붙이는 카드 이름표 */
@@ -21,9 +24,10 @@ const GRAPH_MARKS = ['1', '2'] as const
  * 두 번째 단계부터 '이전'으로 앞 단계에 돌아가 고른 답을 바꿀 수 있다.
  * 마친 화면이 UT의 끝이라 돌아가는 버튼이나 답 요약 없이 감사 문구만 둔다.
  * 단계마다 카드 두 장 중 하나만 고르고, '다음'을 누르면 고른 값을 Clarity 태그로 남긴다(기록이 꺼져 있으면 남기지 않음).
+ * 마칠 때 전체 답과 리포트 질문 답을 Firebase에 한 번 저장한다(saveUt2SurveyResult, 지유 담당 data).
  * 고른 값은 화면 안에서만 들고 있고 브라우저 저장소에는 쓰지 않는다.
  */
-export function Ut2Survey({ ctx }: Ut2SurveyProps) {
+export function Ut2Survey({ ctx, reportAnswers }: Ut2SurveyProps) {
   const steps = useMemo(() => buildSurveySteps(ctx), [ctx])
   const [index, setIndex] = useState(0)
   /** 단계 키 → 고른 값. 01·02는 뜻(smooth 등), 03은 그래프 A·B */
@@ -49,6 +53,13 @@ export function Ut2Survey({ ctx }: Ut2SurveyProps) {
     record(step, picked)
     if (isLast) {
       trackUt2Event('survey:done')
+      // 참가자 한 명의 결과를 Firebase에 한 덩어리로 저장한다. 결과를 기다리지 않고 바로 완료 화면을 보여 준다
+      // (기록이 꺼진 화면은 함수가 건너뛰고, 보내지 못하면 다음에 앱을 열 때 다시 보낸다)
+      const final = { ...answers, [step.key]: picked }
+      void saveUt2SurveyResult(
+        steps.map((item) => ({ step: item.key, pick: final[item.key], ...(item.kind === 'graph' ? { seen: item.seen } : {}) })),
+        reportAnswers,
+      )
       setDone(true)
       return
     }
