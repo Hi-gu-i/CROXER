@@ -94,7 +94,7 @@
     },
     "ut2Survey": {
       "$participant": {
-        ".write": "$participant.matches(/^[a-z0-9]{10}$/)",
+        ".write": "$participant.matches(/^[a-z0-9]{10}$/) && newData.exists()",
         ".validate": "newData.hasChildren(['version', 'participant', 'finishedAt', 'answers']) && newData.child('participant').val() === $participant"
       }
     }
@@ -222,7 +222,7 @@
 - **저장하는 값.** `version`(`survey-v1`), `participant`, `finishedAt`, `answers`(단계 순서대로 `step`·`pick`, 그래프 단계는 리포트에서 본 쪽 `seen`), 있으면 `reportAnswers`(리포트 질문의 자리 번호·답), `context`(역할 종류·고른 액션·카드 순서). 참가자가 입력한 이름(역할 이름·활동 이름·함께하는 사람)은 저장하지 않는다.
 - **다시 저장.** 같은 참가자가 이전 버튼으로 고친 뒤 다시 마치면 같은 자리에 덮어쓴다. 보내지 못하면 브라우저에 두었다가 다음에 앱을 열 때 다시 보낸다.
 
-**처음 설정 (한 번).** Firebase 콘솔 → Realtime Database → 규칙 탭에 위 '방 연결'의 규칙 전체(`ut2Survey` 포함)를 붙여 넣고 게시한다. `ut2Survey`는 누구나 쓸 수 있지만 읽기는 막혀 있어서, 콘솔에 로그인한 팀원만 볼 수 있다.
+**처음 설정 (한 번).** Firebase 콘솔 → Realtime Database → 규칙 탭에 위 '방 연결'의 규칙 전체(`ut2Survey` 포함)를 붙여 넣고 게시한다. `ut2Survey`는 누구나 쓸 수 있지만 읽기와 지우기는 막혀 있어서, 콘솔에 로그인한 팀원만 보고 지울 수 있다. 같은 참가자 번호로 다시 저장(덮어쓰기)하는 것은 된다.
 
 **결과 내려받기.** Firebase 콘솔 → Realtime Database → 데이터 탭에서 `ut2Survey` 줄의 `⋮` → JSON 내보내기. 참가자 한 명이 한 항목이다. 팀원이 확인할 때는 `?track=0`을 붙여 열어야 결과에 섞이지 않는다. 시험으로 저장한 항목은 콘솔에서 지운다.
 
@@ -269,6 +269,7 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
+| 1.28 | 2026-12-06 | Claude Code · 지유 요청 | Firebase 규칙의 `ut2Survey` 쓰기 조건에 `newData.exists()`를 더하고, 처음 설정 설명에 지우기도 막힌다고 적음. 규칙을 게시한 뒤 실제 데이터베이스로 시험해 보니 참가자 번호만 알면 누구나 설문 결과를 지울 수 있었기 때문. 덮어쓰기와 콘솔에서 지우기는 그대로 된다 |
 | 1.27 | 2026-12-06 | Claude · 현지 요청 | 이슈 #192: 마무리 설문을 마칠 때 `saveUt2SurveyResult`를 불러 결과를 Firebase에도 저장하게 연결하면서, `마무리 설문 태그`의 '설문 답은 Clarity 태그로만 남는다'를 Firebase 저장까지 적도록 고침. 설문 답이 어디에 남는지 문서와 실제 동작을 맞추려는 것 |
 | 1.26 | 2026-12-05 | Claude Code · 지유 요청 | 2차 UT 설문 결과 저장 섹션 추가: 마무리 설문 답을 Firebase `ut2Survey/{익명 참가자 번호}`에 한 덩어리로 저장하는 `saveUt2SurveyResult`, 익명 번호 `getUt2ParticipantId`(Clarity 사용자 ID와 같음), Firebase 규칙에 `ut2Survey` 추가, 내려받는 법. 참가자가 많아 Clarity 필터로 하나씩 세기 어렵기 때문 |
 | 1.25 | 2026-12-05 | Claude · 현지 요청 | 마무리 설문에 `이전` 버튼을 더해 앞 단계 답을 고칠 수 있게 하면서, `survey:back` 이벤트와 '같은 태그에 다시 남기면 마지막 값이 답'이라는 집계 기준을 적음. 마친 화면 답 요약을 빼서(참가자 화면에는 필요 없음) 설문 답이 Clarity 태그로만 남는다고 고침. 고친 답을 어떻게 읽을지 팀이 같은 기준으로 보려는 것 |
