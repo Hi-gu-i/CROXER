@@ -31,7 +31,8 @@ export function Ut2Notify({ input, onFooterChange }: Ut2BlockProps) {
   if (condition.action !== 'notify') return null
   if (isResult) return <Ut2ResultLine roleId={role.id} roleName={role.name} summary={summary} />
 
-  const recipient = name && condition.recipientKind === 'companion' && !name.endsWith('님') ? name + '님' : name
+  // 참가자가 적은 이름과 사전의 호칭을 그대로 사용한다. '님'을 자동으로 덧붙이지 않는다.
+  const recipient = name
   const changed = carryOvers.find(value => value.action === 'reschedule')
   const chosen = carryOvers.find(value => value.action === 'choose')
   const source = changed ? getUt2BlockInput(`${role.id}:reschedule`)?.card.condition : null
