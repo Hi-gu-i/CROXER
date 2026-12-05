@@ -32,7 +32,7 @@ export function Ut2Home({ onResume, onOpenReport, firstStart = false, taskIntro 
 
   return <section className={styles.page} aria-label="CROXER 홈">
     <div inert={taskIntro || undefined}><HomeHeader brandClassName={ut.brand} /></div>
-    <div className={`${ut.hero} ${taskIntro ? ut.spotlight : ''}`}>
+    <div className={`${ut.hero} ${taskIntro ? ut.spotlight : ''}`} inert={taskIntro || undefined}>
       <HomeFeaturedCard
         className={ut.featured}
         roleLabel={next?.role.name ?? '오늘의 활동'}
@@ -45,7 +45,7 @@ export function Ut2Home({ onResume, onOpenReport, firstStart = false, taskIntro 
           rows={next ? [actionLabel(next.card.action), active ? '진행 중인 액션' : '다음 액션'] : ['오늘의 액션']}
           count={progress.total ? `${progress.doneCount}/${progress.total}` : undefined}
         />}
-        onOpen={finished ? onOpenReport : onResume}
+        onOpen={taskIntro ? undefined : finished ? onOpenReport : onResume}
         cta={finished ? '리포트 보기' : firstStart ? '시작하기' : '이어서 하기'}
       />
     </div>
