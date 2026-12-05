@@ -9,7 +9,8 @@ function actionLine(condition: Ut2ActionCondition): string {
     case 'choose':
       return `${UT2_CHOOSE_PRIORITIES.find((item) => item.id === condition.priority)?.label ?? ''} 우선 · 장소 고르기`
     case 'notify':
-      return `${condition.recipientKind === 'companion' ? `${condition.recipient}님` : condition.recipient}께 알리기`
+      // 참가자가 적은 이름(가족·친구 별명 포함)과 사전의 호칭은 적힌 그대로 쓴다. 님을 덧붙이면 '엄마님', '선생님님'이 된다
+      return `${condition.recipient}께 알리기`
     case 'checklist':
       return `${UT2_CHECKLIST_TIMINGS.find((item) => item.id === condition.timing)?.label ?? ''} · 준비물 챙기기`
   }
