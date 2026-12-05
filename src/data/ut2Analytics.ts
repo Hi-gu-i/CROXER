@@ -3,7 +3,8 @@
 // - 2차 참가자 화면에서만 켠다. 1차 화면(?ut=1), 팀 검토(?review=1), 개발용 미리보기(data-ut2-storage="memory"),
 //   기록 끄기(?track=0)에서는 켜지 않는다.
 // - 참가자가 지금 있는 화면(진행 위치)을 Clarity 태그로 붙여, 대시보드에서 화면·액션별로 녹화와 히트맵을 거를 수 있게 한다.
-// - 참가자 번호는 주소의 ?pid=(예: P03)로만 받는다. 이름·연락처 같은 개인정보는 보내지 않는다.
+// - 참가자마다 익명 번호(getUt2ParticipantId)를 태그 participant로 남겨 설문 결과와 녹화를 이어 볼 수 있게 한다.
+//   주소에 ?pid=(예: P03)가 있으면 그 번호를 사용자 ID로 쓴다. 이름·연락처 같은 개인정보는 보내지 않는다.
 // 설정 방법과 대시보드 보는 법은 docs/dev-guide.md '2차 UT 행동 기록(Clarity)'에 있다.
 
 import type { Ut2Position } from './ut2Types'
@@ -24,15 +25,23 @@ function readParticipantId(params: URLSearchParams): string | null {
   return /^[A-Za-z0-9_-]{1,20}$/.test(pid) ? pid : null
 }
 
-function shouldTrack(): boolean {
-  if (typeof window === 'undefined' || !projectId) return false
-  if (!/^[A-Za-z0-9]+$/.test(projectId)) return false
+/**
+ * 2차 참가자가 실제로 체험하는 화면인지. Clarity 기록과 설문 결과 저장이 같은 기준을 쓴다.
+ * 1차 화면(?ut=1), 팀 검토(?review=1), 기록 끄기(?track=0), 개발용 미리보기(data-ut2-storage="memory")는 false
+ */
+export function isUt2ParticipantSession(): boolean {
+  if (typeof window === 'undefined') return false
   if (document.documentElement.dataset.ut2Storage === 'memory') return false
   const params = new URLSearchParams(window.location.search)
   if (params.get('ut') === '1') return false
   if (params.get('review') === '1') return false
   if (params.get('track') === '0') return false
   return true
+}
+
+function shouldTrack(): boolean {
+  if (!projectId || !/^[A-Za-z0-9]+$/.test(projectId)) return false
+  return isUt2ParticipantSession()
 }
 
 function loadClarity(id: string) {
@@ -82,20 +91,23 @@ interface StartOptions {
   getPosition: () => Ut2Position
   /** 세션이 바뀔 때마다 부른다. ut2Store의 subscribeUt2Session을 넘긴다 */
   subscribe: (listener: () => void) => unknown
+  /** 익명 참가자 번호. 설문 결과(Firebase)와 녹화를 이어 보려고 Clarity 사용자 ID로 쓴다 */
+  getParticipantId: () => string
 }
 
 /** ut2Store가 한 번 부른다. 조건이 맞을 때만 Clarity를 불러오고 진행 위치가 바뀔 때마다 태그·이벤트를 남긴다 */
-export function startUt2Analytics({ getPosition, subscribe }: StartOptions) {
+export function startUt2Analytics({ getPosition, subscribe, getParticipantId }: StartOptions) {
   if (started || !shouldTrack() || !projectId) return
   started = true
   loadClarity(projectId)
 
   const params = new URLSearchParams(window.location.search)
   const pid = readParticipantId(params)
-  if (pid) {
-    window.clarity?.('identify', pid)
-    window.clarity?.('set', 'pid', pid)
-  }
+  if (pid) window.clarity?.('set', 'pid', pid)
+  // 녹화를 설문 결과의 participant와 같은 번호로 찾을 수 있게 한다(주소에 pid가 있으면 그 번호를 우선)
+  const anonymousId = getParticipantId()
+  window.clarity?.('identify', pid ?? anonymousId)
+  window.clarity?.('set', 'participant', anonymousId)
   window.clarity?.('set', 'ut', '2')
 
   let lastScreen = ''

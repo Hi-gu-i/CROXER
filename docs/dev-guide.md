@@ -91,6 +91,12 @@
         },
         "$other": { ".validate": false }
       }
+    },
+    "ut2Survey": {
+      "$participant": {
+        ".write": "$participant.matches(/^[a-z0-9]{10}$/)",
+        ".validate": "newData.hasChildren(['version', 'participant', 'finishedAt', 'answers']) && newData.child('participant').val() === $participant"
+      }
     }
   }
 }
@@ -194,7 +200,7 @@
 참가자가 어디를 눌렀는지(히트맵), 어떻게 움직였는지(세션 녹화), 헛클릭·빠른 연타가 어디서 나왔는지를 [Microsoft Clarity](https://clarity.microsoft.com)(무료)로 모은다. MAZE 무료 요금제는 웹사이트 연결이 안 되기 때문이다. 코드는 `src/data/ut2Analytics.ts` 하나이고, `ut2Store.ts`가 앱 시작 때 한 번 부른다. 라이브러리는 추가하지 않는다.
 
 - **켜지는 곳.** 2차 참가자 화면에서만 켠다. 1차 화면(`?ut=1`), 팀 검토(`?review=1`), 블록 갤러리 같은 개발용 미리보기(`data-ut2-storage="memory"`), 기록 끄기(`?track=0`)에서는 Clarity를 불러오지 않는다. 팀원이 배포 화면을 확인할 때는 `?track=0`을 붙여 참가자 데이터에 섞이지 않게 한다.
-- **참가자 링크.** `https://croxer.vercel.app/?pid=P03`처럼 참가자 번호를 붙이면 Clarity의 사용자 ID와 `pid` 태그로 남는다. 번호는 영문·숫자·`-`·`_` 20자까지만 받고, 이름·연락처는 넣지 않는다.
+- **참가자 링크.** 모두 같은 주소를 보내면 된다. 참가자마다 익명 번호가 Clarity 사용자 ID와 태그 `participant`로 남는다(아래 '설문 결과 저장'). `https://croxer.vercel.app/?pid=P03`처럼 번호를 붙이면 그 번호가 사용자 ID와 `pid` 태그로 남는다. 번호는 영문·숫자·`-`·`_` 20자까지만 받고, 이름·연락처는 넣지 않는다.
 - **화면 태그.** 진행 위치가 바뀔 때마다 태그 `screen`(`onboarding:roleA`, `schedule`, `action:reschedule`, `transition:choose`, `finished` 등)·`action`·`role`을 붙이고, 같은 이름의 사용자 이벤트 `screen:…`을 남긴다. 대시보드의 Filters → Custom tags 또는 Smart events에서 화면·액션별로 녹화와 히트맵을 거른다. 참고로 2차 화면은 주소가 바뀌지 않아 주소(URL)로는 화면을 구분할 수 없다.
 - **다른 화면에서 태그 남기기.** 리포트 A/B 시안처럼 화면 안에서 구분할 값은 `tagUt2Analytics(키, 값)`, 눌린 순간을 남길 때는 `trackUt2Event(이름)`을 부른다. 기록이 꺼져 있으면 아무 일도 하지 않는다.
 - **마무리 설문 태그.** 리포트 일간·주간·역할에서 보인 질문에 모두 답하면 맨 아래에 생기는 `설문 시작하기`로 여는 마무리 설문(`src/features/ut2-survey/`)은 하단 탭을 숨기고, 단계마다 카드 두 장 중 하나를 고르고 `다음`을 누를 때 값을 남긴다. 카드 순서는 참가자마다 고정된 무작위로 섞으므로 태그에는 자리(A·B)가 아니라 뜻을 남긴다. 01 역할 입력은 `survey_role_input` = `smooth`(막힘 없음)·`stuck`(막힘), 02 내 역할에 맞춘 화면은 `survey_generated` = `fit`(맞춘 화면)·`same`(같은 화면). 03 리포트 A/B는 카드 이름을 그래프 1·2로만 보여 주고, 참가자에게 보인 자리마다 `ab_자리번호_seen`(리포트에서 본 쪽), `ab_자리번호_pick`(설문에서 고른 쪽), `ab_자리번호_same`(`yes`·`no`)을 남긴다. 예: `ab_W-02.1_pick = B`. 단계마다 이벤트 `survey:키`, 마치면 `survey:done`을 남긴다. 두 번째 단계부터 `이전`으로 앞 단계에 돌아가 답을 바꿀 수 있고(이벤트 `survey:back`), 바꾼 뒤 `다음`을 누르면 같은 태그에 새 값을 다시 남기므로 단계마다 마지막 값을 답으로 본다. 리포트 질문 답은 고를 때마다 `rq_자리번호`에 고른 문구를 남긴다. 고른 값은 브라우저 저장소에 쓰지 않는다. 마친 화면에는 감사 문구만 두고 답 요약은 보여 주지 않으므로, 설문 답은 Clarity 태그로만 남는다.
@@ -206,6 +212,19 @@
 2. 설치 방법 화면은 건너뛰고, Settings → Overview의 **Project ID**를 복사한다.
 3. Vercel 프로젝트 `croxer` → Settings → Environment Variables에 `VITE_CLARITY_PROJECT_ID`로 넣고(Production·Preview) 다시 배포한다. 로컬에서 시험할 때는 `.env.local`에 같은 이름으로 넣는다. 이 값은 화면 코드에 들어가는 공개 값이라 비밀이 아니다.
 4. 배포 화면을 `?pid=TEST01`로 열고 몇 번 누른 뒤, 30분~2시간 안에 Clarity 대시보드의 Recordings에 세션이 보이는지 확인한다. 확인한 세션은 지운다.
+
+## 2차 UT 설문 결과 저장 (Firebase)
+
+마무리 설문(`src/features/ut2-survey/`)을 마치면 참가자 한 명의 답을 Firebase Realtime Database의 `ut2Survey/{익명 참가자 번호}`에 한 덩어리로 저장한다. Clarity 태그는 필터를 하나씩 걸어 세야 해서 참가자가 많으면 집계가 어렵기 때문이다. 코드는 `src/data/ut2SurveyResult.ts`이고 설문 화면은 `saveUt2SurveyResult(답 목록, 리포트 답?)`을 한 번 부른다. 방 연결과 같은 데이터베이스 주소(`VITE_FIREBASE_DATABASE_URL`)를 쓰고, 라이브러리는 추가하지 않는다.
+
+- **저장하는 곳.** Clarity와 같은 기준(`isUt2ParticipantSession`)으로 2차 참가자 화면에서만 저장한다. `?ut=1`·`?review=1`·`?track=0`·개발용 미리보기에서는 보내지 않는다.
+- **익명 참가자 번호.** `getUt2ParticipantId()`(`ut2Store.ts`)가 영문 소문자·숫자 10자를 만들어 브라우저 저장소 `croxer-ut2-participant`에 둔다. 2차 세션이 새로 시작되면 새 번호를 만든다. 같은 번호를 Clarity 사용자 ID와 태그 `participant`로도 남겨서, 결과 한 줄을 보고 그 사람의 녹화를 찾을 수 있다(주소에 `?pid=`가 있으면 Clarity 사용자 ID는 pid).
+- **저장하는 값.** `version`(`survey-v1`), `participant`, `finishedAt`, `answers`(단계 순서대로 `step`·`pick`, 그래프 단계는 리포트에서 본 쪽 `seen`), 있으면 `reportAnswers`(리포트 질문의 자리 번호·답), `context`(역할 종류·고른 액션·카드 순서). 참가자가 입력한 이름(역할 이름·활동 이름·함께하는 사람)은 저장하지 않는다.
+- **다시 저장.** 같은 참가자가 이전 버튼으로 고친 뒤 다시 마치면 같은 자리에 덮어쓴다. 보내지 못하면 브라우저에 두었다가 다음에 앱을 열 때 다시 보낸다.
+
+**처음 설정 (한 번).** Firebase 콘솔 → Realtime Database → 규칙 탭에 위 '방 연결'의 규칙 전체(`ut2Survey` 포함)를 붙여 넣고 게시한다. `ut2Survey`는 누구나 쓸 수 있지만 읽기는 막혀 있어서, 콘솔에 로그인한 팀원만 볼 수 있다.
+
+**결과 내려받기.** Firebase 콘솔 → Realtime Database → 데이터 탭에서 `ut2Survey` 줄의 `⋮` → JSON 내보내기. 참가자 한 명이 한 항목이다. 팀원이 확인할 때는 `?track=0`을 붙여 열어야 결과에 섞이지 않는다. 시험으로 저장한 항목은 콘솔에서 지운다.
 
 ## 화면별 CSS
 
@@ -250,6 +269,7 @@
 
 | 버전 | 날짜 | 수정자 | 수정 내용과 이유 |
 | --- | --- | --- | --- |
+| 1.26 | 2026-12-05 | Claude Code · 지유 요청 | 2차 UT 설문 결과 저장 섹션 추가: 마무리 설문 답을 Firebase `ut2Survey/{익명 참가자 번호}`에 한 덩어리로 저장하는 `saveUt2SurveyResult`, 익명 번호 `getUt2ParticipantId`(Clarity 사용자 ID와 같음), Firebase 규칙에 `ut2Survey` 추가, 내려받는 법. 참가자가 많아 Clarity 필터로 하나씩 세기 어렵기 때문 |
 | 1.25 | 2026-12-05 | Claude · 현지 요청 | 마무리 설문에 `이전` 버튼을 더해 앞 단계 답을 고칠 수 있게 하면서, `survey:back` 이벤트와 '같은 태그에 다시 남기면 마지막 값이 답'이라는 집계 기준을 적음. 마친 화면 답 요약을 빼서(참가자 화면에는 필요 없음) 설문 답이 Clarity 태그로만 남는다고 고침. 고친 답을 어떻게 읽을지 팀이 같은 기준으로 보려는 것 |
 | 1.24 | 2026-12-04 | Claude · 현지 요청 | `2차 UT 행동 기록`에 마무리 설문 태그(`survey_role_input`·`survey_generated`·`ab_자리번호_seen/pick/same`, 이벤트 `survey:…`)와 설문이 열리는 조건(리포트 질문에 모두 답함), 리포트 질문 답 태그(`rq_자리번호`), 카드 순서 섞기, 마친 화면 답 요약(캡처용 대체 기록)을 적음. Clarity는 중간에 과제를 줄 수 없어 리포트 뒤 설문을 앱 안에 넣었고, 대시보드에서 A·B 집단을 나눠 보려면 태그 이름을 팀이 알아야 하기 때문 |
 | 1.23 | 2026-12-04 | Claude Code · 지유 요청 | 이슈 #167: 역할의 활동 시각을 세 시간대(`timeSlot`)에서 참가자가 직접 고르는 24시간제 `time: 'HH:MM'`(1분 단위)으로 바꿈. 검증(`required`·`invalidTime`)·`UT2_DEFAULT_TIME`·`formatUt2Time`·`isUt2Time`을 추가하고, 3시간 뒤가 자정을 넘는 21:00 이후에는 '오늘 늦게'를 빼고 내일·모레·토요일을 주도록 정함. 저장 형식이 바뀌어 세션 버전을 `ut2-v3`으로 올림. 참가자 실제 활동 시각(06:30 수영, 21:00 합주 등)이 일정·바꾸기·알리기에 그대로 나오게 하려는 것 |

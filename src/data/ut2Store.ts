@@ -123,8 +123,42 @@ export function subscribeUt2Session(listener: () => void) {
   }
 }
 
+// ── 익명 참가자 번호 ─────────────────────────────────
+// 설문 결과(Firebase)와 Clarity 녹화를 같은 사람으로 이어 보기 위한 무작위 번호. 이름 같은 개인정보와 상관없다.
+// 세션이 새로 시작되면(startedAt이 바뀌면) 새 번호를 만든다. 같은 기기를 여러 참가자가 이어 써도 섞이지 않게 하려는 것
+const PARTICIPANT_KEY = 'croxer-ut2-participant'
+let memoryParticipant: { id: string; startedAt: string } | null = null
+
+function createParticipantId(): string {
+  const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  const bytes = new Uint8Array(10)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join('')
+}
+
+/** 지금 세션의 익명 참가자 번호(영문 소문자·숫자 10자). 예: k3f9q0zt2m */
+export function getUt2ParticipantId(): string {
+  const storage = storageArea()
+  let stored = memoryParticipant
+  try {
+    const raw = storage?.getItem(PARTICIPANT_KEY)
+    if (raw) stored = JSON.parse(raw) as { id: string; startedAt: string }
+  } catch {
+    // 읽지 못하면 새로 만든다
+  }
+  if (stored && stored.startedAt === session.startedAt && /^[a-z0-9]{10}$/.test(stored.id)) return stored.id
+  const next = { id: createParticipantId(), startedAt: session.startedAt }
+  memoryParticipant = next
+  try {
+    storage?.setItem(PARTICIPANT_KEY, JSON.stringify(next))
+  } catch {
+    // 저장소를 쓸 수 없으면 이 탭에서만 같은 번호를 쓴다
+  }
+  return next.id
+}
+
 // 2차 참가자 화면에서 Clarity 기록을 켠다(설정이 없거나 1차·검토·미리보기 화면이면 아무 일도 하지 않는다)
-startUt2Analytics({ getPosition: () => session.position, subscribe: subscribeUt2Session })
+startUt2Analytics({ getPosition: () => session.position, subscribe: subscribeUt2Session, getParticipantId: getUt2ParticipantId })
 
 /** 현재 세션 값. 화면에서는 이 값의 필드를 직접 읽지 말고 아래 조회 함수를 쓴다 */
 export function getUt2Session(): Ut2Session {
